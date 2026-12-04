@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAF8F5">
+  <meta name="description" content="Look up public NHTSA complaint and recall data for 10 compact SUVs from 2017 to 2023.">
+  <title>Stan Checks the Data</title>
+  <link rel="icon" href="data:,">
+  <script>
+    // PAYMENT SETUP: Paste your HTTPS Stripe Payment Link or Gumroad checkout link here.
+    const CHECKOUT_URL = "";
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf8f5;
+      --ink: #111827;
+      --muted: #4c515a;
+      --line: #dfd9d0;
+      --wash: #f3efe9;
+      --red: #dc2626;
+      --green: #059669;
+      --deep-green: #08664c;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.55 system-ui, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    .page { width: min(100%, 1032px); margin-inline: auto; padding: 54px 28px 36px; }
+    header { padding-bottom: 30px; border-bottom: 1px solid var(--line); }
+    .section-label {
+      margin: 0 0 9px;
+      color: var(--deep-green);
+      font: 700 .75rem/1.4 var(--mono);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    h1, h2 { margin: 0; font-family: var(--serif); font-weight: 500; }
+    h1 { font-size: clamp(2.3rem, 6vw, 4.1rem); line-height: 1.06; letter-spacing: -.048em; }
+    h2 { font-size: clamp(1.75rem, 3vw, 2.2rem); line-height: 1.12; letter-spacing: -.035em; }
+    p { margin: 0; }
+    .intro { max-width: 59ch; margin-top: 13px; color: var(--muted); }
+    .offer-jump { display: none; }
+    .columns { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 46px; padding-block: 30px; }
+    .dataset-note { margin-top: 8px; color: var(--muted); font-size: .875rem; }
+    .filters { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 10px; margin-top: 19px; }
+    .filters label { display: block; min-width: 0; font-size: .8125rem; font-weight: 650; }
+    select {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      margin-top: 4px;
+      padding: 7px 9px;
+      border: 1px solid #c8c1b7;
+      border-radius: 4px;
+      background: #fffdf9;
+      color: var(--ink);
+      font: 1rem system-ui, sans-serif;
+    }
+    .results { margin: 11px 0 9px; color: var(--muted); font-size: .8125rem; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; }
+    col.year { width: 3.25rem; }
+    col.rate { width: 5.75rem; }
+    col.toggle { width: 1.75rem; }
+    thead { background: var(--wash); color: var(--muted); }
+    thead th { padding: 8px 0; font-size: .75rem; font-weight: 650; }
+    thead th:first-child { padding-left: 8px; text-align: left; }
+    thead th:nth-child(2) { text-align: center; }
+    thead th:nth-child(3) { text-align: right; }
+    .result-row { border-bottom: 1px solid var(--line); cursor: pointer; }
+    .result-row:hover, .result-row:focus-within, .result-row.open { background: #f4f0ea; }
+    .result-row th { padding: 0; text-align: left; }
+    .row-button {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 5px 5px 5px 8px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 650;
+      text-align: left;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .number { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .year-cell { text-align: center; color: var(--muted); font-size: .875rem; }
+    .rate-cell { text-align: right; font-weight: 650; }
+    .rate-high { color: #ae2020; box-shadow: inset 0 -2px var(--red); }
+    .rate-example { color: var(--deep-green); box-shadow: inset 0 -2px var(--green); }
+    .unavailable { color: #3b4049; background: #ebe6de; padding: 2px 4px; border-radius: 2px; }
+    .chevron { text-align: right; padding-right: 8px; color: var(--muted); }
+    .chevron span {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .open .chevron span { transform: translateY(1px) rotate(225deg); }
+    .details-row td { padding: 12px 8px; background: #f1ede6; border-bottom: 1px solid var(--line); }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+    .stats dt { color: var(--muted); font-size: .75rem; }
+    .stats dd { margin: 4px 0 0; font-size: 1rem; font-weight: 700; }
+    .row-note, .footnote { margin-top: 10px; color: var(--muted); font-size: .8125rem; }
+    .row-note strong { color: var(--ink); }
+    .offer { align-self: start; padding-left: 28px; border-left: 1px solid var(--line); }
+    .offer-copy { margin-top: 13px; color: var(--muted); font-size: .9375rem; }
+    .offer-copy strong { color: var(--ink); }
+    .terms { list-style: none; margin: 16px 0; padding: 12px 0; border-block: 1px solid var(--line); font-size: .875rem; }
+    .terms li + li { margin-top: 4px; }
+    .primary, .copy-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      font: 650 .875rem/1.35 system-ui, sans-serif;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .primary { background: var(--ink); color: #fffdf9; }
+    .primary:hover { background: #303746; }
+    .copy-button { border-color: #c8c1b7; color: var(--ink); background: #fffdf9; }
+    .copy-button:hover { background: var(--wash); }
+    a:not(.primary) { color: var(--deep-green); text-underline-offset: .19em; overflow-wrap: anywhere; }
+    :focus-visible { outline: 2px solid var(--deep-green); outline-offset: 2px; }
+    .email-panel {
+      margin-top: 12px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fffdf9;
+      font-size: .875rem;
+      animation: reveal 180ms ease-out;
+    }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .email-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; margin-top: 10px; }
+    .copy-status:not(:empty) { margin-top: 6px; color: var(--deep-green); }
+    .template { display: block; width: 100%; margin-top: 8px; min-height: 11rem; padding: 7px; font: .75rem/1.45 var(--mono); }
+    footer { padding-top: 20px; border-top: 1px solid var(--line); }
+    footer h2 { font-size: 1.3rem; }
+    footer p { max-width: 72ch; margin-top: 8px; color: var(--muted); font-size: .875rem; }
+    .source-links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+    @media (max-width: 750px) {
+      .page { padding: 30px 20px 26px; }
+      header { padding-bottom: 16px; }
+      .offer-jump { display: inline-flex; min-height: 40px; align-items: center; font-size: .875rem; }
+      .columns { grid-template-columns: minmax(0, 1fr); gap: 25px; padding-block: 20px 26px; }
+      .filters { margin-top: 15px; }
+      .offer { padding: 22px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 350px) {
+      .page { padding-inline: 14px; }
+      col.rate { width: 5.1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .email-panel { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Stan Checks the Data</h1>
+      <p class="intro">Public NHTSA complaint &amp; recall numbers—checked before you buy a used car. No sponsors, no dealer affiliate links.</p>
+      <a class="offer-jump" href="#car-check">See the $19 car check</a>
+    </header>
+
+    <main class="columns">
+      <section aria-labelledby="sample-title">
+        <p class="section-label">Free sample</p>
+        <h2 id="sample-title">Compact SUV complaint rates</h2>
+        <p class="dataset-note">10 popular SUVs, 2017–2023. Early rate is engine or powertrain complaints per 100,000 U.S. sales.</p>
+
+        <noscript><p class="footnote">Enable JavaScript to browse the saved data on this page.</p></noscript>
+        <div class="filters" id="filters" hidden>
+          <label>Model <select id="model"><option value="">All models</option></select></label>
+          <label>Year <select id="year"><option value="">All years</option></select></label>
+        </div>
+        <p class="results" id="results" role="status"></p>
+        <table aria-label="NHTSA compact SUV complaint rates by model year" aria-describedby="rate-note" id="rate-table" hidden>
+          <colgroup><col><col class="year"><col class="rate"><col class="toggle"></colgroup>
+          <thead><tr><th scope="col">Model</th><th scope="col">Year</th><th scope="col">Early rate</th><td></td></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="footnote" id="rate-note">Voluntary reports are a proxy for complaint frequency. They don’t estimate the chance of failure. <a href="#method">How I counted</a>.</p>
+        <p class="footnote"><strong>N/A*</strong> means the NHTSA API and bulk files disagree on coverage. Expand the row to see the difference.</p>
+      </section>
+
+      <section class="offer" id="car-check" aria-labelledby="offer-title">
+        <h2 id="offer-title">Comparing 2–3 specific used cars?</h2>
+        <p class="offer-copy">I run the full NHTSA complaint breakdown (filtering out noisy infotainment complaints to focus on engine, transmission, brakes &amp; electrical), check open recalls and TSBs, and put together a 1-page pre-purchase mechanic checklist for up to <strong>3 specific cars</strong> (model + year + trim/listing) you’re considering.</p>
+        <ul class="terms">
+          <li><strong class="number">$19</strong> flat</li>
+          <li>Delivered by email within 24 hours</li>
+          <li>Up to 5 buyers a week so I can review each one myself</li>
+          <li>Full refund if you don’t find it useful</li>
+        </ul>
+        <a class="primary" id="checkout" href="mailto:tangyij8@gmail.com">Request a 3-Car Check ($19)</a>
+        <button class="primary" type="button" id="request" aria-expanded="false" aria-controls="email-panel" hidden>Request a 3-Car Check ($19)</button>
+        <div class="email-panel" id="email-panel" hidden>
+          <p>Send up to 3 listing links or the make, model, year and trim of each car to <a id="email-address" href="mailto:tangyij8@gmail.com">tangyij8@gmail.com</a>. Include when you plan to buy. A VIN, if available, helps me check open recalls.</p>
+          <div class="email-actions">
+            <a id="email-draft" href="mailto:tangyij8@gmail.com">Open email draft</a>
+            <button class="copy-button" type="button" id="copy-template">Copy email template</button>
+          </div>
+          <p class="copy-status" id="copy-status" role="status"></p>
+          <textarea class="template" id="email-template" aria-label="Email template" readonly hidden></textarea>
+        </div>
+      </section>
+    </main>
+
+    <footer id="method">
+      <h2>Sources &amp; method</h2>
+      <p>I count distinct NHTSA complaints tagged Engine or Power Train filed in the three calendar years starting January 1 of the model year. The denominator is U.S. sales of that nameplate in the first of those years. Calendar-year sales can mix model years, trims and powertrains.</p>
+      <p>Total complaints and recall campaigns are snapshot counts for the full model year record. Check the VIN with NHTSA to see whether an individual car has an open recall.</p>
+      <p class="source-links">
+        <a href="https://www.nhtsa.gov/nhtsa-datasets-and-apis">NHTSA data &amp; APIs</a>
+        <a href="https://www.nhtsa.gov/recalls">NHTSA VIN recall lookup</a>
+        <a href="mailto:tangyij8@gmail.com">tangyij8@gmail.com</a>
+      </p>
+    </footer>
+  </div>
+
+  <template id="row-template">
+    <tr class="result-row">
+      <th scope="row"><button type="button" class="row-button" aria-expanded="false"></button></th>
+      <td class="number year-cell"></td>
+      <td class="number rate-cell"><span></span></td>
+      <td class="chevron" aria-hidden="true"><span></span></td>
+    </tr>
+    <tr class="details-row" hidden>
+      <td colspan="4">
+        <dl class="stats">
+          <div><dt class="complaint-label">Total complaints</dt><dd class="number complaints"></dd></div>
+          <div><dt>Early rate / 100k</dt><dd class="number early-rate"></dd></div>
+          <div><dt class="recall-label">Recall campaigns</dt><dd class="number recalls"></dd></div>
+        </dl>
+        <p class="row-note coverage" hidden></p>
+        <p class="row-note scope" hidden></p>
+      </td>
+    </tr>
+  </template>
+  <script type="application/json" id="data">
+    [
+    {"model": "Honda CR-V", "year": 2017, "complaints": 1789, "recalls": 7, "rate": 104.0, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Honda CR-V", "year": 2018, "complaints": 2173, "recalls": 5, "rate": 100.79, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Honda CR-V", "year": 2019, "complaints": 1115, "recalls": 8, "rate": 12.49, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Honda CR-V", "year": 2020, "complaints": 366, "recalls": 7, "rate": 3.0, "coverageNote": null, "salesScopeNote": "CR-V Total includes CR-V Hybrid; the numerator covers the exact CR-V API model label."},
+    {"model": "Honda CR-V", "year": 2021, "complaints": 348, "recalls": 4, "rate": 0.83, "coverageNote": null, "salesScopeNote": "CR-V Total includes CR-V Hybrid; the numerator covers the exact CR-V API model label."},
+    {"model": "Honda CR-V", "year": 2022, "complaints": 277, "recalls": 3, "rate": 3.78, "coverageNote": null, "salesScopeNote": "CR-V Total includes CR-V Hybrid; the numerator covers the exact CR-V API model label."},
+    {"model": "Honda CR-V", "year": 2023, "complaints": 525, "recalls": 3, "rate": 7.19, "coverageNote": null, "salesScopeNote": "CR-V Total includes CR-V Hybrid; the numerator covers the exact CR-V API model label."},
+    {"model": "Toyota RAV4", "year": 2017, "complaints": 310, "recalls": 3, "rate": 2.45, "coverageNote": null, "salesScopeNote": "RAV4 nameplate totals include electrified versions in Toyota sales reporting. The numerator covers the exact RAV4 API model label."},
+    {"model": "Toyota RAV4", "year": 2018, "complaints": 333, "recalls": 3, "rate": 3.75, "coverageNote": null, "salesScopeNote": "RAV4 nameplate totals include electrified versions in Toyota sales reporting. The numerator covers the exact RAV4 API model label."},
+    {"model": "Toyota RAV4", "year": 2019, "complaints": 893, "recalls": 7, "rate": 16.29, "coverageNote": null, "salesScopeNote": "RAV4 nameplate totals include electrified versions in Toyota sales reporting. The numerator covers the exact RAV4 API model label."},
+    {"model": "Toyota RAV4", "year": 2020, "complaints": 646, "recalls": 6, "rate": 5.58, "coverageNote": null, "salesScopeNote": "RAV4 nameplate totals include electrified versions in Toyota sales reporting. The numerator covers the exact RAV4 API model label."},
+    {"model": "Toyota RAV4", "year": 2021, "complaints": 392, "recalls": 1, "rate": 3.92, "coverageNote": null, "salesScopeNote": "RAV4 nameplate totals include electrified versions in Toyota sales reporting. The numerator covers the exact RAV4 API model label."},
+    {"model": "Toyota RAV4", "year": 2022, "complaints": 152, "recalls": 1, "rate": 3.25, "coverageNote": null, "salesScopeNote": "RAV4 nameplate totals include electrified versions in Toyota sales reporting. The numerator covers the exact RAV4 API model label."},
+    {"model": "Toyota RAV4", "year": 2023, "complaints": 175, "recalls": 3, "rate": 6.21, "coverageNote": null, "salesScopeNote": "RAV4 nameplate totals include electrified versions in Toyota sales reporting. The numerator covers the exact RAV4 API model label."},
+    {"model": "Nissan Rogue", "year": 2017, "complaints": 604, "recalls": 5, "rate": 9.42, "coverageNote": null, "salesScopeNote": "Rogue Sport sales are included in the consistent public nameplate series. The numerator covers the exact ROGUE API model label."},
+    {"model": "Nissan Rogue", "year": 2018, "complaints": 609, "recalls": 3, "rate": 8.25, "coverageNote": null, "salesScopeNote": "Rogue Sport sales are included in the consistent public nameplate series. The numerator covers the exact ROGUE API model label."},
+    {"model": "Nissan Rogue", "year": 2019, "complaints": 341, "recalls": 3, "rate": 4.85, "coverageNote": null, "salesScopeNote": "Rogue Sport sales are included in the consistent public nameplate series. The numerator covers the exact ROGUE API model label."},
+    {"model": "Nissan Rogue", "year": 2020, "complaints": 155, "recalls": 1, "rate": 2.19, "coverageNote": null, "salesScopeNote": "Rogue Sport sales are included in the consistent public nameplate series. The numerator covers the exact ROGUE API model label."},
+    {"model": "Nissan Rogue", "year": 2021, "complaints": 305, "recalls": 10, "rate": 8.75, "coverageNote": null, "salesScopeNote": "Rogue Sport sales are included in the consistent public nameplate series. The numerator covers the exact ROGUE API model label."},
+    {"model": "Nissan Rogue", "year": 2022, "complaints": 277, "recalls": 6, "rate": null, "coverageNote": "Coverage discrepancy: API returns 277 complaints and 6 recall campaigns; bulk has 252 complaints and 1 campaign under the exact label.", "salesScopeNote": "Rogue Sport sales are included in the consistent public nameplate series. The numerator covers the exact ROGUE API model label."},
+    {"model": "Nissan Rogue", "year": 2023, "complaints": 797, "recalls": 6, "rate": 103.52, "coverageNote": null, "salesScopeNote": "Rogue Sport sales are included in the consistent public nameplate series. The numerator covers the exact ROGUE API model label."},
+    {"model": "Ford Escape", "year": 2017, "complaints": 2720, "recalls": 4, "rate": 32.11, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Ford Escape", "year": 2018, "complaints": 1834, "recalls": 4, "rate": 24.61, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Ford Escape", "year": 2019, "complaints": 609, "recalls": 3, "rate": 16.99, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Ford Escape", "year": 2020, "complaints": 1565, "recalls": 24, "rate": 10.08, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Ford Escape", "year": 2021, "complaints": 357, "recalls": 20, "rate": 8.25, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Ford Escape", "year": 2022, "complaints": 245, "recalls": 20, "rate": 15.29, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Ford Escape", "year": 2023, "complaints": 102, "recalls": 11, "rate": 19.86, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Chevrolet Equinox", "year": 2017, "complaints": 278, "recalls": 0, "rate": 2.75, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Chevrolet Equinox", "year": 2018, "complaints": 414, "recalls": 5, "rate": 12.33, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Chevrolet Equinox", "year": 2019, "complaints": 313, "recalls": 4, "rate": 17.05, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Chevrolet Equinox", "year": 2020, "complaints": 322, "recalls": 4, "rate": 11.44, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Chevrolet Equinox", "year": 2021, "complaints": 101, "recalls": 4, "rate": 5.44, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Chevrolet Equinox", "year": 2022, "complaints": 184, "recalls": 5, "rate": 7.07, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Chevrolet Equinox", "year": 2023, "complaints": 100, "recalls": 3, "rate": 5.17, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Hyundai Tucson", "year": 2017, "complaints": 1099, "recalls": 3, "rate": 162.11, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Hyundai Tucson", "year": 2018, "complaints": 400, "recalls": 1, "rate": 35.15, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Hyundai Tucson", "year": 2019, "complaints": 389, "recalls": 1, "rate": 20.38, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Hyundai Tucson", "year": 2020, "complaints": 180, "recalls": 1, "rate": 5.66, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Hyundai Tucson", "year": 2021, "complaints": 85, "recalls": 1, "rate": 6.62, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Hyundai Tucson", "year": 2022, "complaints": 390, "recalls": 3, "rate": 53.05, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Hyundai Tucson", "year": 2023, "complaints": 139, "recalls": 2, "rate": 11.45, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Kia Sportage", "year": 2017, "complaints": 405, "recalls": 4, "rate": 48.06, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Kia Sportage", "year": 2018, "complaints": 166, "recalls": 3, "rate": 27.77, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Kia Sportage", "year": 2019, "complaints": 74, "recalls": 2, "rate": 6.72, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Kia Sportage", "year": 2020, "complaints": 174, "recalls": 2, "rate": 7.11, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Kia Sportage", "year": 2021, "complaints": 54, "recalls": 2, "rate": 4.23, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Kia Sportage", "year": 2022, "complaints": 47, "recalls": 1, "rate": 9.58, "coverageNote": null, "salesScopeNote": "US Sportage family sales include Sportage hybrid and plug-in hybrid. The numerator covers the exact SPORTAGE API model label."},
+    {"model": "Kia Sportage", "year": 2023, "complaints": 197, "recalls": 6, "rate": 28.41, "coverageNote": null, "salesScopeNote": "US Sportage family sales include Sportage hybrid and plug-in hybrid. The numerator covers the exact SPORTAGE API model label."},
+    {"model": "Subaru Forester", "year": 2017, "complaints": 597, "recalls": 1, "rate": 16.9, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Subaru Forester", "year": 2018, "complaints": 500, "recalls": 3, "rate": 8.16, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Subaru Forester", "year": 2019, "complaints": 837, "recalls": 3, "rate": 14.43, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Subaru Forester", "year": 2020, "complaints": 606, "recalls": 0, "rate": 9.6, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Subaru Forester", "year": 2021, "complaints": 216, "recalls": 0, "rate": 8.4, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Subaru Forester", "year": 2022, "complaints": 102, "recalls": 1, "rate": 7.89, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Subaru Forester", "year": 2023, "complaints": 77, "recalls": 1, "rate": 3.93, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Mazda CX-5", "year": 2017, "complaints": 150, "recalls": 1, "rate": 2.35, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Mazda CX-5", "year": 2018, "complaints": 128, "recalls": 3, "rate": null, "coverageNote": "Major coverage discrepancy: NHTSA API returns 128 reports and zero early filings; NHTSA bulk file has 359 and 62, respectively.", "salesScopeNote": null},
+    {"model": "Mazda CX-5", "year": 2019, "complaints": 279, "recalls": 2, "rate": 7.76, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Mazda CX-5", "year": 2020, "complaints": 111, "recalls": 0, "rate": 4.1, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Mazda CX-5", "year": 2021, "complaints": 153, "recalls": 0, "rate": 34.45, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Mazda CX-5", "year": 2022, "complaints": 70, "recalls": 0, "rate": 6.6, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Mazda CX-5", "year": 2023, "complaints": 67, "recalls": 0, "rate": 7.8, "coverageNote": null, "salesScopeNote": null},
+    {"model": "Volkswagen Tiguan", "year": 2017, "complaints": 77, "recalls": 4, "rate": 8.51, "coverageNote": null, "salesScopeNote": "CarFigures includes Tiguan Limited. The numerator covers the exact TIGUAN API model label."},
+    {"model": "Volkswagen Tiguan", "year": 2018, "complaints": 291, "recalls": 14, "rate": 70.86, "coverageNote": null, "salesScopeNote": "CarFigures includes Tiguan Limited. The numerator covers the exact TIGUAN API model label."},
+    {"model": "Volkswagen Tiguan", "year": 2019, "complaints": 197, "recalls": 5, "rate": 20.92, "coverageNote": null, "salesScopeNote": "CarFigures includes Tiguan Limited. The numerator covers the exact TIGUAN API model label."},
+    {"model": "Volkswagen Tiguan", "year": 2020, "complaints": 142, "recalls": 3, "rate": 7.95, "coverageNote": null, "salesScopeNote": "CarFigures includes Tiguan Limited. The numerator covers the exact TIGUAN API model label."},
+    {"model": "Volkswagen Tiguan", "year": 2021, "complaints": 146, "recalls": 5, "rate": 6.38, "coverageNote": null, "salesScopeNote": "CarFigures includes Tiguan Limited. The numerator covers the exact TIGUAN API model label."},
+    {"model": "Volkswagen Tiguan", "year": 2022, "complaints": 285, "recalls": 5, "rate": 88.63, "coverageNote": null, "salesScopeNote": "CarFigures includes Tiguan Limited. The numerator covers the exact TIGUAN API model label."},
+    {"model": "Volkswagen Tiguan", "year": 2023, "complaints": 75, "recalls": 1, "rate": 22.3, "coverageNote": null, "salesScopeNote": "CarFigures includes Tiguan Limited. The numerator covers the exact TIGUAN API model label."}
+    ]
+  </script>
+  <script>
+    const data = JSON.parse(document.getElementById("data").textContent);
+    const modelFilter = document.getElementById("model");
+    const yearFilter = document.getElementById("year");
+    const rows = document.getElementById("rows");
+    const rowTemplate = document.getElementById("row-template");
+    const results = document.getElementById("results");
+    const integers = new Intl.NumberFormat("en-US");
+    const decimals = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const models = [...new Set(data.map(row => row.model))].sort();
+    const years = [...new Set(data.map(row => row.year))].sort();
+    for (const model of models) modelFilter.add(new Option(model, model));
+    for (const year of years) yearFilter.add(new Option(year, year));
+    modelFilter.value = "Honda CR-V";
+
+    function buildRow(row) {
+      const fragment = rowTemplate.content.cloneNode(true);
+      const summary = fragment.querySelector(".result-row");
+      const detail = fragment.querySelector(".details-row");
+      const button = fragment.querySelector(".row-button");
+      const rateCell = fragment.querySelector(".rate-cell span");
+      const rate = row.rate === null ? "N/A*" : decimals.format(row.rate);
+      button.textContent = row.model;
+      button.setAttribute("aria-label", `${row.model} ${row.year} details`);
+      detail.id = `details-${row.model.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${row.year}`;
+      button.setAttribute("aria-controls", detail.id);
+      fragment.querySelector(".year-cell").textContent = row.year;
+      rateCell.textContent = rate;
+      if (row.rate === null) rateCell.classList.add("unavailable");
+      if (row.model === "Honda CR-V" && row.year === 2018) rateCell.classList.add("rate-high");
+      if (row.model === "Honda CR-V" && row.year === 2019) rateCell.classList.add("rate-example");
+      fragment.querySelector(".complaints").textContent = integers.format(row.complaints);
+      fragment.querySelector(".recalls").textContent = integers.format(row.recalls);
+      fragment.querySelector(".early-rate").textContent = rate;
+
+      if (row.coverageNote) {
+        fragment.querySelector(".complaint-label").textContent = "API complaints";
+        fragment.querySelector(".recall-label").textContent = "API recall campaigns";
+        const coverage = fragment.querySelector(".coverage");
+        coverage.textContent = row.coverageNote;
+        coverage.hidden = false;
+      }
+      if (row.salesScopeNote) {
+        const scope = fragment.querySelector(".scope");
+        scope.textContent = row.salesScopeNote;
+        scope.hidden = false;
+      }
+      summary.addEventListener("click", () => {
+        const expanded = detail.hidden;
+        detail.hidden = !expanded;
+        summary.classList.toggle("open", expanded);
+        button.setAttribute("aria-expanded", String(expanded));
+      });
+      return fragment;
+    }
+
+    function renderRows() {
+      const model = modelFilter.value;
+      const year = yearFilter.value;
+      const matches = data.filter(row => (!model || row.model === model) && (!year || String(row.year) === year));
+      rows.replaceChildren(...matches.map(buildRow));
+      results.textContent = `${matches.length} of ${data.length} model years · Select a row for details.`;
+    }
+
+    modelFilter.addEventListener("change", renderRows);
+    yearFilter.addEventListener("change", renderRows);
+    renderRows();
+    document.getElementById("filters").hidden = false;
+    document.getElementById("rate-table").hidden = false;
+
+    const query = new URLSearchParams(location.search);
+    const tags = ["src", "ref"]
+      .map(key => [key, (query.get(key) || "").trim()])
+      .filter(([, value]) => /^[A-Za-z0-9_-]{1,60}$/.test(value));
+    const email = "tangyij8@gmail.com";
+    const subject = "3-Car Check" + tags.map(([key, value]) => ` [${key}=${value}]`).join("");
+    const message = [
+      "Hi Stan,",
+      "",
+      "Could you check these cars for me?",
+      "1. [Listing URL, or make / model / year / trim]",
+      "2. [Listing URL, or make / model / year / trim]",
+      "3. [Listing URL, or make / model / year / trim]",
+      "",
+      "I'm hoping to buy by: [date]",
+      "VINs, if available: ",
+      "",
+      "Thanks!"
+    ].join("\r\n");
+    const draft = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+    const checkoutLink = document.getElementById("checkout");
+    const request = document.getElementById("request");
+    const panel = document.getElementById("email-panel");
+    const template = document.getElementById("email-template");
+    const copyStatus = document.getElementById("copy-status");
+
+    function paymentLink(configuredUrl) {
+      if (!configuredUrl.trim()) return null;
+      try {
+        const url = new URL(configuredUrl);
+        if (url.protocol !== "https:") return null;
+        if (!tags.length) return url;
+
+        for (const [key, value] of tags) url.searchParams.set(key, value);
+        const attribution = tags.map(([key, value]) => `${key}-${value}`).join("_");
+        for (const [key, value] of Object.entries({
+          utm_source: "stan_data",
+          utm_medium: "referral",
+          utm_campaign: `car_check_${attribution}`,
+          utm_content: attribution
+        })) {
+          if (!url.searchParams.has(key)) url.searchParams.set(key, value);
+        }
+        if (url.hostname === "buy.stripe.com" && !url.searchParams.has("client_reference_id")) {
+          url.searchParams.set("client_reference_id", attribution);
+        }
+        return url;
+      } catch {
+        return null;
+      }
+    }
+
+    const payment = paymentLink(CHECKOUT_URL);
+    if (payment) {
+      checkoutLink.href = payment.href;
+    } else {
+      checkoutLink.hidden = true;
+      request.hidden = false;
+    }
+
+    document.getElementById("email-address").href = draft;
+    document.getElementById("email-draft").href = draft;
+    template.value = `To: ${email}\nSubject: ${subject}\n\n${message}`;
+    request.addEventListener("click", () => {
+      const expanded = panel.hidden;
+      panel.hidden = !expanded;
+      request.setAttribute("aria-expanded", String(expanded));
+      if (expanded) {
+        const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        panel.scrollIntoView({ block: "nearest", behavior: motion });
+      }
+    });
+    document.getElementById("copy-template").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(template.value);
+        copyStatus.textContent = "Email template copied.";
+      } catch {
+        template.hidden = false;
+        template.focus();
+        template.select();
+        copyStatus.textContent = "Select and copy the template below.";
+      }
+    });
+  </script>
+</body>
+</html>
