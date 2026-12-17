@@ -4,54 +4,815 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FAF8F5">
-  <meta name="description" content="Look up public NHTSA complaint and recall data for 10 compact SUVs from 2017 to 2023.">
-  <title>Stan Checks the Data</title>
+  <meta name="description" content="Compare 2–3 specific U.S. used cars with real NHTSA complaint breakdowns, federal safety recalls, and a 1-page mechanic pre-purchase checklist delivered in 24 hours.">
+  <title>Stan Checks the Data — Independent NHTSA Used-Car Checks</title>
   <link rel="icon" href="data:,">
   <script>
     // PAYMENT SETUP: Paste your HTTPS Stripe Payment Link or Gumroad checkout link here.
     const CHECKOUT_URL = "https://tangyij.gumroad.com/l/biaaev?wanted=true";
+
+    // ANALYTICS SETUP (strictly 0-cookie, optional):
+    // Recommended: Set goatcounterCode to your GoatCounter site code (e.g. "stanchecks")
+    // for privacy-first UV/PV + custom funnel events with zero cookies.
+    // Optional alternatives: Cloudflare Web Analytics token (cfBeaconToken) or a custom
+    // navigator.sendBeacon endpoint (beaconEndpoint). Leave all blank for zero outbound requests.
+    const ANALYTICS_CONFIG = {
+      goatcounterCode: "",
+      cfBeaconToken: "",
+      beaconEndpoint: ""
+    };
   </script>
   <style>
     :root {
       color-scheme: light;
       --paper: #faf8f5;
+      --surface: #fffdf9;
       --ink: #111827;
       --muted: #4c515a;
       --line: #dfd9d0;
+      --line-strong: #c8c1b7;
       --wash: #f3efe9;
+      --wash-deep: #ebe5dc;
       --red: #dc2626;
+      --red-ink: #9f1b1b;
+      --red-bg: #fdf1f1;
+      --amber-ink: #8a4b08;
+      --amber-bg: #fcf5ea;
       --green: #059669;
       --deep-green: #08664c;
+      --green-bg: #edf6f2;
       --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
       --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
+
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       background: var(--paper);
       color: var(--ink);
-      font: 1rem/1.55 system-ui, sans-serif;
+      font: 1rem/1.6 var(--sans);
       -webkit-text-size-adjust: 100%;
     }
-    .page { width: min(100%, 1032px); margin-inline: auto; padding: 54px 28px 36px; }
-    header { padding-bottom: 30px; border-bottom: 1px solid var(--line); }
+
+    h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 500; color: var(--ink); }
+    h1 { font-size: clamp(2.1rem, 4.4vw, 3.35rem); line-height: 1.08; letter-spacing: -.035em; }
+    h2 { font-size: clamp(1.6rem, 2.8vw, 2.15rem); line-height: 1.14; letter-spacing: -.028em; }
+    h3 { font-size: clamp(1.15rem, 1.8vw, 1.35rem); line-height: 1.25; letter-spacing: -.015em; }
+    p { margin: 0; }
+    a:not(.primary):not(.secondary-btn):not(.brand-link):not(.nav-link) {
+      color: var(--deep-green);
+      text-underline-offset: .2em;
+      overflow-wrap: anywhere;
+    }
+    :focus-visible { outline: 2px solid var(--deep-green); outline-offset: 2px; }
+
+    .page {
+      width: min(100%, 1080px);
+      margin-inline: auto;
+      padding: 0 28px 56px;
+    }
+
+    .number { font-family: var(--mono); font-variant-numeric: tabular-nums; }
     .section-label {
-      margin: 0 0 9px;
+      margin: 0 0 10px;
       color: var(--deep-green);
       font: 700 .75rem/1.4 var(--mono);
       letter-spacing: .07em;
       text-transform: uppercase;
     }
-    h1, h2 { margin: 0; font-family: var(--serif); font-weight: 500; }
-    h1 { font-size: clamp(2.3rem, 6vw, 4.1rem); line-height: 1.06; letter-spacing: -.048em; }
-    h2 { font-size: clamp(1.75rem, 3vw, 2.2rem); line-height: 1.12; letter-spacing: -.035em; }
-    p { margin: 0; }
-    .intro { max-width: 59ch; margin-top: 13px; color: var(--muted); }
-    .offer-jump { display: none; }
-    .columns { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 46px; padding-block: 30px; }
-    .dataset-note { margin-top: 8px; color: var(--muted); font-size: .875rem; }
-    .filters { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 10px; margin-top: 19px; }
+    .section-block {
+      padding-block: 44px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-block: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-link {
+      font-family: var(--serif);
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .topnav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+    }
+    .nav-link {
+      color: var(--muted);
+      font-size: .875rem;
+      font-weight: 550;
+      text-decoration: none;
+      padding-block: 6px;
+    }
+    .nav-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
+
+    /* Buttons */
+    .primary, .secondary-btn, .copy-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 4px;
+      font: 650 .9375rem/1.3 var(--sans);
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .primary {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .primary:hover { background: #262e3d; border-color: #262e3d; }
+    .secondary-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .secondary-btn:hover { background: var(--wash); border-color: var(--ink); }
+    .copy-button {
+      min-height: 42px;
+      padding: 8px 14px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: .875rem;
+    }
+    .copy-button:hover { background: var(--wash); }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, .92fr);
+      gap: 36px;
+      align-items: start;
+      padding-block: 38px 46px;
+    }
+    .hero-eyebrow {
+      margin: 0 0 12px;
+      color: var(--deep-green);
+      font: 700 .72rem/1.45 var(--mono);
+      letter-spacing: .075em;
+      text-transform: uppercase;
+    }
+    .hero-sub {
+      margin-top: 16px;
+      max-width: 58ch;
+      color: var(--muted);
+      font-size: 1.03rem;
+      line-height: 1.62;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 10px;
+      margin-top: 22px;
+    }
+    .hero-actions .primary,
+    .hero-actions .secondary-btn {
+      padding: 10px 15px;
+      font-size: .9rem;
+    }
+    .click-triggers {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: .8125rem;
+      line-height: 1.5;
+    }
+
+    /* Hero Snapshot Card */
+    .hero-dossier {
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      padding: 18px 20px;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, .04);
+    }
+    .dossier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .dossier-kicker {
+      font: 700 .72rem/1.3 var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--deep-green);
+    }
+    .dossier-date {
+      font: 500 .72rem/1.3 var(--mono);
+      color: var(--muted);
+    }
+    .dossier-title {
+      margin-top: 10px;
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      color: var(--ink);
+    }
+    .mini-board {
+      width: 100%;
+      margin-top: 12px;
+      border-collapse: collapse;
+      font-size: .84rem;
+    }
+    .mini-board th, .mini-board td {
+      padding: 7px 4px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .mini-board thead th {
+      font: 700 .7rem/1.3 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      background: transparent;
+    }
+    .mini-board td.num, .mini-board th.num { text-align: right; }
+    .mini-car { font-weight: 650; color: var(--ink); }
+    .mini-note { display: block; font-size: .74rem; color: var(--muted); font-weight: 400; }
+    .dossier-flag {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-left: 3px solid var(--red);
+      background: var(--wash);
+      font-size: .84rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .dossier-flag strong { color: var(--red-ink); }
+    .dossier-foot {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: .84rem;
+    }
+    .dossier-foot a { white-space: nowrap; flex-shrink: 0; }
+
+    /* Risk Pills (editorial understated) */
+    .risk-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font: 700 .7rem/1.4 var(--mono);
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .risk-high { background: var(--red-bg); color: var(--red-ink); border: 1px solid #ecc6c6; }
+    .risk-mid { background: var(--amber-bg); color: var(--amber-ink); border: 1px solid #e6d1b0; }
+    .risk-low { background: var(--green-bg); color: var(--deep-green); border: 1px solid #bfdace; }
+
+    /* DIY vs $19 Comparison */
+    .compare-intro {
+      margin-top: 10px;
+      max-width: 66ch;
+      color: var(--muted);
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .compare-card {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 20px 22px;
+      background: var(--wash);
+    }
+    .compare-card.paid {
+      background: var(--surface);
+      border-color: var(--ink);
+      box-shadow: 0 1px 0 rgba(17, 24, 39, .05);
+    }
+    .compare-kicker {
+      font: 700 .72rem/1.3 var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .compare-card.paid .compare-kicker { color: var(--deep-green); }
+    .compare-card h3 { margin-top: 6px; }
+    .compare-list {
+      list-style: none;
+      margin: 14px 0 0;
+      padding: 0;
+      font-size: .92rem;
+    }
+    .compare-list li {
+      position: relative;
+      padding-left: 20px;
+      margin-top: 9px;
+      color: var(--muted);
+    }
+    .compare-card.paid .compare-list li { color: var(--ink); }
+    .compare-list li::before {
+      content: "–";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    .compare-card.paid .compare-list li::before {
+      content: "✓";
+      color: var(--deep-green);
+    }
+
+    /* Sample Report Section */
+    .sample-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px 24px;
+    }
+    .sample-lead {
+      margin-top: 10px;
+      max-width: 72ch;
+      color: var(--muted);
+    }
+    .meta-note {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-left: 3px solid var(--deep-green);
+      background: var(--wash);
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    /* Summary Table */
+    .table-scroll {
+      margin-top: 22px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .summary-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: .875rem;
+    }
+    .summary-table thead { background: var(--wash); }
+    .summary-table th, .summary-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .summary-table tbody tr:last-child td,
+    .summary-table tbody tr:last-child th { border-bottom: 0; }
+    .summary-table thead th {
+      font: 700 .72rem/1.35 var(--mono);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .summary-table td.num, .summary-table th.num { text-align: right; white-space: nowrap; }
+    .summary-table tbody th { font-weight: 650; white-space: nowrap; }
+
+    /* Interactive Tabs */
+    .car-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .car-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .car-tab {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+      font: 650 .875rem/1.25 var(--sans);
+      cursor: pointer;
+    }
+    .car-tab:hover { background: var(--wash); }
+    .car-tab[aria-selected="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .expand-toggle {
+      min-height: 42px;
+      padding: 7px 13px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--deep-green);
+      font: 650 .84rem/1.25 var(--sans);
+      cursor: pointer;
+    }
+    .expand-toggle:hover { background: var(--wash); border-style: solid; }
+    .expand-toggle[aria-pressed="true"] {
+      background: var(--green-bg);
+      border-style: solid;
+      border-color: var(--deep-green);
+    }
+
+    /* Car Dossier Panels */
+    .car-panels {
+      display: grid;
+      gap: 20px;
+      margin-top: 16px;
+    }
+    .car-panel {
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      padding: 24px;
+    }
+    .car-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .car-verdict-line {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: .92rem;
+      max-width: 68ch;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .kpi-box {
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--paper);
+    }
+    .kpi-label {
+      font: 700 .69rem/1.3 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+    .kpi-val {
+      margin-top: 4px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .kpi-sub {
+      margin-top: 2px;
+      font-size: .76rem;
+      color: var(--muted);
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      gap: 26px;
+      margin-top: 20px;
+    }
+    .subhead {
+      font: 700 .75rem/1.35 var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--deep-green);
+      margin-bottom: 10px;
+    }
+
+    /* Breakdown Bars */
+    .bar-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 9px;
+    }
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: .84rem;
+    }
+    .bar-name { color: var(--ink); font-weight: 550; }
+    .bar-count { color: var(--muted); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .bar-track {
+      height: 7px;
+      margin-top: 4px;
+      border-radius: 2px;
+      background: var(--wash-deep);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 2px;
+    }
+    .bar-fill.high { background: var(--red-ink); }
+    .bar-fill.muted { background: #8f8a81; }
+    .bar-footnote {
+      margin-top: 10px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    /* Recalls List */
+    .recall-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .recall-item {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--paper);
+      font-size: .84rem;
+      line-height: 1.48;
+    }
+    .recall-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 10px;
+      margin-bottom: 4px;
+    }
+    .recall-id {
+      font: 700 .78rem/1.3 var(--mono);
+      color: var(--red-ink);
+    }
+    .recall-date {
+      font: 500 .75rem/1.3 var(--mono);
+      color: var(--muted);
+    }
+    .recall-comp { font-weight: 650; color: var(--ink); }
+    .zero-recall-box {
+      padding: 13px 14px;
+      border: 1px solid #bfdace;
+      border-left: 3px solid var(--deep-green);
+      border-radius: 4px;
+      background: var(--green-bg);
+      font-size: .86rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    /* Checklist */
+    .checklist-block {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .ppi-list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 9px;
+      font-size: .9rem;
+    }
+    .ppi-list li strong { color: var(--ink); }
+
+    /* Verify Sources Strip */
+    .verify-strip {
+      margin-top: 18px;
+      padding: 11px 13px;
+      border-radius: 4px;
+      background: var(--wash);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      font-size: .8125rem;
+    }
+    .verify-label {
+      font: 700 .72rem/1.3 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+    }
+
+    /* Boundary Callout */
+    .boundary-box {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border: 1px solid var(--line-strong);
+      border-left: 3px solid var(--ink);
+      border-radius: 4px;
+      background: var(--wash);
+      font-size: .875rem;
+      color: var(--ink);
+    }
+    .boundary-box strong { font-weight: 700; }
+
+    /* Contextual Sample CTA */
+    .sample-cta-band {
+      margin-top: 22px;
+      padding: 20px 22px;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px 24px;
+    }
+    .sample-cta-copy strong { display: block; font-family: var(--serif); font-size: 1.2rem; font-weight: 500; }
+    .sample-cta-copy span { display: block; margin-top: 4px; color: var(--muted); font-size: .84rem; }
+
+    /* How It Works + Offer Stack */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+    .step-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .step-num {
+      font: 700 .75rem/1.3 var(--mono);
+      color: var(--deep-green);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .step-card h3 { margin-top: 6px; font-size: 1.1rem; }
+    .step-card p { margin-top: 7px; color: var(--muted); font-size: .9rem; }
+
+    .offer-stack {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, .95fr);
+      gap: 28px;
+      padding: 26px;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .deliverables {
+      list-style: none;
+      margin: 14px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+      font-size: .9375rem;
+    }
+    .deliverables li {
+      position: relative;
+      padding-left: 22px;
+    }
+    .deliverables li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--deep-green);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    .offer-box {
+      padding-left: 26px;
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .price-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .price-big {
+      font: 700 2.35rem/1 var(--mono);
+      color: var(--ink);
+    }
+    .price-note { color: var(--muted); font-size: .875rem; }
+    .terms {
+      list-style: none;
+      margin: 16px 0 18px;
+      padding: 13px 0;
+      border-block: 1px solid var(--line);
+      font-size: .875rem;
+      display: grid;
+      gap: 6px;
+    }
+    .offer-box .primary { width: 100%; }
+    .offer-micro {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: .8rem;
+      line-height: 1.48;
+    }
+
+    /* Email fallback panel (preserved IDs & behavior) */
+    .email-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--paper);
+      font-size: .875rem;
+      animation: reveal 180ms ease-out;
+    }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .email-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; margin-top: 10px; }
+    .copy-status:not(:empty) { margin-top: 6px; color: var(--deep-green); font-size: .84rem; }
+    .template { display: block; width: 100%; margin-top: 8px; min-height: 11rem; padding: 8px; font: .75rem/1.45 var(--mono); border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); }
+
+    /* FAQ */
+    .faq-list {
+      margin-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--line);
+    }
+    .faq-item summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      min-height: 52px;
+      padding: 14px 4px;
+      font-weight: 650;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .faq-item[open] summary::after { content: "−"; color: var(--deep-green); }
+    .faq-body {
+      padding: 0 4px 16px;
+      max-width: 72ch;
+      color: var(--muted);
+      font-size: .9375rem;
+    }
+    .faq-body strong { color: var(--ink); }
+
+    /* Free Public SUV Dataset (Preserved) */
+    .dataset-wrap {
+      max-width: 760px;
+    }
+    .dataset-note { margin-top: 8px; color: var(--muted); font-size: .92rem; }
+    .scope-callout {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--wash);
+      font-size: .85rem;
+      color: var(--ink);
+    }
+    .filters { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 10px; margin-top: 18px; }
     .filters label { display: block; min-width: 0; font-size: .8125rem; font-weight: 650; }
     select {
       display: block;
@@ -59,22 +820,22 @@
       min-height: 44px;
       margin-top: 4px;
       padding: 7px 9px;
-      border: 1px solid #c8c1b7;
+      border: 1px solid var(--line-strong);
       border-radius: 4px;
-      background: #fffdf9;
+      background: var(--surface);
       color: var(--ink);
-      font: 1rem system-ui, sans-serif;
+      font: 1rem var(--sans);
     }
     .results { margin: 11px 0 9px; color: var(--muted); font-size: .8125rem; }
-    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; }
-    col.year { width: 3.25rem; }
-    col.rate { width: 5.75rem; }
+    #rate-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; }
+    col.year { width: 3.5rem; }
+    col.rate { width: 6rem; }
     col.toggle { width: 1.75rem; }
-    thead { background: var(--wash); color: var(--muted); }
-    thead th { padding: 8px 0; font-size: .75rem; font-weight: 650; }
-    thead th:first-child { padding-left: 8px; text-align: left; }
-    thead th:nth-child(2) { text-align: center; }
-    thead th:nth-child(3) { text-align: right; }
+    #rate-table thead { background: var(--wash); color: var(--muted); }
+    #rate-table thead th { padding: 8px 0; font-size: .75rem; font-weight: 650; }
+    #rate-table thead th:first-child { padding-left: 8px; text-align: left; }
+    #rate-table thead th:nth-child(2) { text-align: center; }
+    #rate-table thead th:nth-child(3) { text-align: right; }
     .result-row { border-bottom: 1px solid var(--line); cursor: pointer; }
     .result-row:hover, .result-row:focus-within, .result-row.open { background: #f4f0ea; }
     .result-row th { padding: 0; text-align: left; }
@@ -92,7 +853,6 @@
       overflow-wrap: anywhere;
       cursor: pointer;
     }
-    .number { font-family: var(--mono); font-variant-numeric: tabular-nums; }
     .year-cell { text-align: center; color: var(--muted); font-size: .875rem; }
     .rate-cell { text-align: right; font-weight: 650; }
     .rate-high { color: #ae2020; box-shadow: inset 0 -2px var(--red); }
@@ -113,130 +873,829 @@
     .stats dt { color: var(--muted); font-size: .75rem; }
     .stats dd { margin: 4px 0 0; font-size: 1rem; font-weight: 700; }
     .row-note, .footnote { margin-top: 10px; color: var(--muted); font-size: .8125rem; }
-    .row-note strong { color: var(--ink); }
-    .offer { align-self: start; padding-left: 28px; border-left: 1px solid var(--line); }
-    .offer-copy { margin-top: 13px; color: var(--muted); font-size: .9375rem; }
-    .offer-copy strong { color: var(--ink); }
-    .terms { list-style: none; margin: 16px 0; padding: 12px 0; border-block: 1px solid var(--line); font-size: .875rem; }
-    .terms li + li { margin-top: 4px; }
-    .primary, .copy-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 8px 12px;
-      border: 1px solid var(--ink);
-      border-radius: 4px;
-      font: 650 .875rem/1.35 system-ui, sans-serif;
-      text-align: center;
-      text-decoration: none;
-      cursor: pointer;
+    .row-note strong, .footnote strong { color: var(--ink); }
+
+    /* Footer */
+    footer { padding-top: 26px; border-top: 1px solid var(--line); }
+    footer h2 { font-size: 1.35rem; }
+    footer p { max-width: 74ch; margin-top: 9px; color: var(--muted); font-size: .875rem; }
+    .source-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+    /* Mobile Sticky CTA Bar */
+    .mobile-sticky {
+      display: none;
     }
-    .primary { background: var(--ink); color: #fffdf9; }
-    .primary:hover { background: #303746; }
-    .copy-button { border-color: #c8c1b7; color: var(--ink); background: #fffdf9; }
-    .copy-button:hover { background: var(--wash); }
-    a:not(.primary) { color: var(--deep-green); text-underline-offset: .19em; overflow-wrap: anywhere; }
-    :focus-visible { outline: 2px solid var(--deep-green); outline-offset: 2px; }
-    .email-panel {
-      margin-top: 12px;
-      padding: 13px;
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      background: #fffdf9;
-      font-size: .875rem;
-      animation: reveal 180ms ease-out;
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+      .panel-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .offer-stack { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+      .offer-box { padding-left: 0; padding-top: 20px; border-left: 0; border-top: 1px solid var(--line); }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @keyframes reveal {
-      from { opacity: 0; transform: translateY(-5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .email-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; margin-top: 10px; }
-    .copy-status:not(:empty) { margin-top: 6px; color: var(--deep-green); }
-    .template { display: block; width: 100%; margin-top: 8px; min-height: 11rem; padding: 7px; font: .75rem/1.45 var(--mono); }
-    footer { padding-top: 20px; border-top: 1px solid var(--line); }
-    footer h2 { font-size: 1.3rem; }
-    footer p { max-width: 72ch; margin-top: 8px; color: var(--muted); font-size: .875rem; }
-    .source-links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+
     @media (max-width: 750px) {
-      .page { padding: 30px 20px 26px; }
-      header { padding-bottom: 16px; }
-      .offer-jump { display: inline-flex; min-height: 40px; align-items: center; font-size: .875rem; }
-      .columns { grid-template-columns: minmax(0, 1fr); gap: 25px; padding-block: 20px 26px; }
-      .filters { margin-top: 15px; }
-      .offer { padding: 22px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+      body { padding-bottom: 78px; }
+      .page { padding: 0 18px 34px; }
+      .topbar { flex-direction: column; align-items: flex-start; gap: 6px; padding-block: 14px; }
+      .topnav { gap: 4px 16px; }
+      .hero { padding-block: 24px 32px; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions .primary, .hero-actions .secondary-btn { width: 100%; }
+      .section-block { padding-block: 32px; }
+      .compare-grid, .steps-grid { grid-template-columns: minmax(0, 1fr); }
+      .table-scroll { overflow-x: visible; border: 0; background: transparent; }
+      .summary-table { min-width: 0; display: block; }
+      .summary-table thead { display: none; }
+      .summary-table tbody { display: grid; gap: 12px; }
+      .summary-table tr {
+        display: block;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        background: var(--surface);
+        padding: 12px 14px;
+      }
+      .summary-table tbody th,
+      .summary-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+        white-space: normal;
+        text-align: right;
+      }
+      .summary-table tbody th {
+        display: block;
+        padding-top: 0;
+        padding-bottom: 8px;
+        font-family: var(--serif);
+        font-size: 1.05rem;
+        text-align: left;
+      }
+      .summary-table tbody td:last-child { border-bottom: 0; padding-bottom: 0; }
+      .summary-table tbody td::before {
+        content: attr(data-label);
+        font: 700 .68rem/1.3 var(--mono);
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .summary-table tbody td[data-label="Top Watch Area"] {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        text-align: left;
+      }
+      .car-panel { padding: 18px 16px; }
+      .offer-stack { padding: 20px 16px; }
+      .sample-cta-band { padding: 16px; }
+      .sample-cta-band .primary { width: 100%; }
+
+      .mobile-sticky {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: rgba(250, 248, 245, .97);
+        border-top: 1px solid var(--line-strong);
+        box-shadow: 0 -4px 16px rgba(17, 24, 39, .08);
+        transform: translateY(115%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 180ms ease, opacity 180ms ease;
+      }
+      .mobile-sticky.is-visible {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .sticky-meta {
+        font-size: .82rem;
+        line-height: 1.3;
+        color: var(--ink);
+      }
+      .sticky-meta strong { display: block; font-family: var(--mono); font-size: .88rem; }
+      .sticky-meta span { color: var(--muted); font-size: .75rem; }
+      .mobile-sticky .primary {
+        min-height: 44px;
+        padding: 9px 14px;
+        font-size: .875rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
     }
-    @media (max-width: 350px) {
+
+    @media (max-width: 360px) {
       .page { padding-inline: 14px; }
       col.rate { width: 5.1rem; }
+      .kpi-strip { grid-template-columns: minmax(0, 1fr); }
     }
+
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
       .email-panel { animation: none; }
+      .mobile-sticky { transition: none; }
     }
   </style>
 </head>
 <body>
   <div class="page">
-    <header>
-      <h1>Stan Checks the Data</h1>
-      <p class="intro">Public NHTSA complaint &amp; recall numbers—checked before you buy a used car. No sponsors, no dealer affiliate links.</p>
-      <a class="offer-jump" href="#car-check">See the $19 car check</a>
+    <header class="topbar">
+      <a class="brand-link" href="#top" id="top">Stan Checks the Data</a>
+      <nav class="topnav" aria-label="Page sections">
+        <a class="nav-link" href="#sample-report" data-sample-jump="topbar">Sample Report</a>
+        <a class="nav-link" href="#car-check">How It Works</a>
+        <a class="nav-link" href="#free-suv-data">Free SUV Data</a>
+      </nav>
     </header>
 
-    <main class="columns">
-      <section aria-labelledby="sample-title">
-        <p class="section-label">Free sample</p>
-        <h2 id="sample-title">Compact SUV complaint rates</h2>
-        <p class="dataset-note">10 popular SUVs, 2017–2023. Early rate is engine or powertrain complaints per 100,000 U.S. sales.</p>
-
-        <noscript><p class="footnote">Enable JavaScript to browse the saved data on this page.</p></noscript>
-        <div class="filters" id="filters" hidden>
-          <label>Model <select id="model"><option value="">All models</option></select></label>
-          <label>Year <select id="year"><option value="">All years</option></select></label>
+    <main>
+      <!-- ABOVE THE FOLD HERO -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <p class="hero-eyebrow">Independent NHTSA Used-Car Research · No Sponsors · No Dealer Affiliates</p>
+          <h1 id="hero-title">Know which used car to walk away from—before your weekend test drive.</h1>
+          <p class="hero-sub">Comparing 2–3 specific U.S. used cars (any make, model, or year—sedan, SUV, hybrid, or truck)? I filter out infotainment noise, pull real engine, transmission, brake, electrical &amp; open-recall patterns from official NHTSA records, and send you a sourced comparison + 1-page mechanic checklist.</p>
+          <div class="hero-actions" id="hero-cta-wrap">
+            <a class="primary" href="mailto:tangyij8@gmail.com" data-checkout-cta data-cta-location="hero">Check My 3 Shortlisted Cars ($19)</a>
+            <a class="secondary-btn" href="#sample-report" data-sample-jump="hero_secondary">Inspect a Full 3-Car Sample First ↓</a>
+          </div>
+          <p class="click-triggers">Delivered within 24 hours (before your weekend test drive) · Up to 5 buyers/week · Full refund if not useful · Independent research, not an in-person PPI</p>
         </div>
-        <p class="results" id="results" role="status"></p>
-        <table aria-label="NHTSA compact SUV complaint rates by model year" aria-describedby="rate-note" id="rate-table" hidden>
-          <colgroup><col><col class="year"><col class="rate"><col class="toggle"></colgroup>
-          <thead><tr><th scope="col">Model</th><th scope="col">Year</th><th scope="col">Early rate</th><td></td></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
-        <p class="footnote" id="rate-note">Voluntary reports are a proxy for complaint frequency. They don’t estimate the chance of failure. <a href="#method">How I counted</a>.</p>
-        <p class="footnote"><strong>N/A*</strong> means the NHTSA API and bulk files disagree on coverage. Expand the row to see the difference.</p>
+
+        <aside class="hero-dossier" aria-label="Sample 3-car NHTSA snapshot">
+          <div class="dossier-head">
+            <span class="dossier-kicker">Real NHTSA Sample · 3 Cars</span>
+            <span class="dossier-date">Verified Dec 17, 2026</span>
+          </div>
+          <p class="dossier-title">2018 CR-V vs. 2019 RAV4 vs. 2021 CX-5</p>
+          <table class="mini-board" aria-label="Snapshot of 3 real vehicles from NHTSA API">
+            <thead>
+              <tr>
+                <th scope="col">Vehicle</th>
+                <th scope="col" class="num">Complaints</th>
+                <th scope="col" class="num">Recalls</th>
+                <th scope="col" class="num">Signal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="mini-car">2018 Honda CR-V</span>
+                  <span class="mini-note">Fuel/Engine + Steering</span>
+                </td>
+                <td class="num number">2,184</td>
+                <td class="num number">5</td>
+                <td class="num"><span class="risk-tag risk-high">High Risk</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="mini-car">2019 Toyota RAV4</span>
+                  <span class="mini-note">4 chassis/engine recalls</span>
+                </td>
+                <td class="num number">894</td>
+                <td class="num number">7</td>
+                <td class="num"><span class="risk-tag risk-mid">Verify All</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="mini-car">2021 Mazda CX-5</span>
+                  <span class="mini-note">54.5% of filings = Engine</span>
+                </td>
+                <td class="num number">154</td>
+                <td class="num number">0</td>
+                <td class="num"><span class="risk-tag risk-low">Engine PPI</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="dossier-flag">
+            <strong>Concrete red flag:</strong> 2018 CR-V has 236 oil-dilution / gas-in-oil filings plus a May 2026 airbag-sensor recall (<span class="number">26V332000</span>). Pull the dipstick cold before starting the engine.
+          </div>
+          <div class="dossier-foot">
+            <span class="number" style="color: var(--muted); font-size: .78rem;">All source links clickable below</span>
+            <a href="#sample-report" data-sample-jump="hero_card">Inspect full sample ↓</a>
+          </div>
+        </aside>
       </section>
 
-      <section class="offer" id="car-check" aria-labelledby="offer-title">
-        <h2 id="offer-title">Comparing 2–3 specific used cars?</h2>
-        <p class="offer-copy">I run the full NHTSA complaint breakdown (filtering out noisy infotainment complaints to focus on engine, transmission, brakes &amp; electrical), check open recalls and TSBs, and put together a 1-page pre-purchase mechanic checklist for up to <strong>3 specific cars</strong> (model + year + trim/listing) you’re considering.</p>
-        <ul class="terms">
-          <li><strong class="number">$19</strong> flat</li>
-          <li>Delivered by email within 24 hours</li>
-          <li>Up to 5 buyers a week so I can review each one myself</li>
-          <li>Full refund if you don’t find it useful</li>
-        </ul>
-        <a class="primary" id="checkout" href="mailto:tangyij8@gmail.com">Request a 3-Car Check ($19)</a>
-        <button class="primary" type="button" id="request" aria-expanded="false" aria-controls="email-panel" hidden>Request a 3-Car Check ($19)</button>
-        <div class="email-panel" id="email-panel" hidden>
-          <p>Send up to 3 listing links or the make, model, year and trim of each car to <a id="email-address" href="mailto:tangyij8@gmail.com">tangyij8@gmail.com</a>. Include when you plan to buy. A VIN, if available, helps me check open recalls.</p>
-          <div class="email-actions">
-            <a id="email-draft" href="mailto:tangyij8@gmail.com">Open email draft</a>
-            <button class="copy-button" type="button" id="copy-template">Copy email template</button>
+      <!-- TRANSFORMATION: WHY PAY $19 IF NHTSA IS FREE -->
+      <section class="section-block" aria-labelledby="why-title">
+        <p class="section-label">Why pay $19 if NHTSA data is free?</p>
+        <h2 id="why-title">Raw government records are free. Turning 3,000+ filings into a walk-away decision isn’t.</h2>
+        <p class="compare-intro">NHTSA.gov lumps Bluetooth glitches and wiper complaints in the same feed as fuel-pump stalls and cracked engine blocks. I do the filtering and write the exact questions to hand your seller and mechanic.</p>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <p class="compare-kicker">DIY on NHTSA.gov</p>
+            <h3>Free · 2–3 hours per shortlist</h3>
+            <ul class="compare-list">
+              <li>Sifting hundreds of raw, ungrouped filings across multiple tabs and years.</li>
+              <li>Infotainment, paint, and cosmetic complaints mixed in with engine and brake failures.</li>
+              <li>Recall summaries written in regulatory language—not seller questions.</li>
+              <li>Easy to miss high-severity non-recall patterns (like a 0-recall car where 54.5% of complaints hit the engine).</li>
+              <li>Still leaves you guessing what to tell a pre-purchase mechanic to check on the lift.</li>
+            </ul>
           </div>
-          <p class="copy-status" id="copy-status" role="status"></p>
-          <textarea class="template" id="email-template" aria-label="Email template" readonly hidden></textarea>
+          <div class="compare-card paid">
+            <p class="compare-kicker">Stan’s 3-Car Check</p>
+            <h3>$19 flat · Delivered within 24 hours</h3>
+            <ul class="compare-list">
+              <li><strong>Noise-filtered breakdown</strong> separating expensive mechanical/safety failures from minor trim &amp; screen gripes.</li>
+              <li><strong>Side-by-side comparison</strong> across up to 3 specific cars you’re considering (any U.S. make, model, or year).</li>
+              <li><strong>Clickable federal sources</strong> for every recall campaign ID and raw NHTSA endpoint so you can verify everything yourself.</li>
+              <li><strong>1-page car-specific mechanic checklist</strong> translating federal patterns into exact test-drive &amp; lift checks.</li>
+              <li><strong>Zero dealer conflicts</strong>—no affiliate links, no sponsors, and a full refund if you don’t find it useful.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- EMBEDDED INTERACTIVE 3-CAR SAMPLE REPORT -->
+      <section class="section-block" id="sample-report" aria-labelledby="sample-report-title">
+        <div class="sample-head">
+          <div>
+            <p class="section-label">De-Identified Sample Report · Real NHTSA Data · Any Make / Model / Year Supported</p>
+            <h2 id="sample-report-title">Inspect a real 3-car report before you pay $19</h2>
+          </div>
+        </div>
+        <p class="sample-lead">This is the exact format you receive by email—built from live federal NHTSA filings for three popular used SUVs a buyer might cross-shop around $16k–$24k. Every complaint count, component tally, and recall campaign number below is verifiable with one click.</p>
+        <p class="meta-note"><strong>Data transparency note:</strong> All counts in this sample were pulled live from official NHTSA APIs on <strong>Dec 17, 2026</strong>. Totals are slightly higher than the older static 2017–2023 compact SUV snapshot table further down the page (<span class="number">2,184</span> vs. <span class="number">2,173</span> for 2018 CR-V; <span class="number">894</span> vs. <span class="number">893</span> for 2019 RAV4; <span class="number">154</span> vs. <span class="number">153</span> for 2021 CX-5) because owners continue filing new complaints over time.</p>
+
+        <!-- 3-Car Summary Table -->
+        <div class="table-scroll" role="region" aria-label="3-car NHTSA sample comparison table">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th scope="col">Vehicle</th>
+                <th scope="col" class="num">API Complaints</th>
+                <th scope="col" class="num">Core Mechanical / Safety</th>
+                <th scope="col" class="num">Federal Recalls</th>
+                <th scope="col">Top Watch Area</th>
+                <th scope="col">PPI Priority</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">2018 Honda CR-V</th>
+                <td class="num number" data-label="API Complaints">2,184</td>
+                <td class="num number" data-label="Core Mechanical">1,995 (91.3%)</td>
+                <td class="num number" data-label="Federal Recalls">5</td>
+                <td data-label="Top Watch Area">Fuel/oil dilution (615), Engine (548), ADAS/braking (473), Sticky EPS (338)</td>
+                <td data-label="PPI Priority"><span class="risk-tag risk-high">High · Strict Proof</span></td>
+              </tr>
+              <tr>
+                <th scope="row">2019 Toyota RAV4</th>
+                <td class="num number" data-label="API Complaints">894</td>
+                <td class="num number" data-label="Core Mechanical">703 (78.6%)</td>
+                <td class="num number" data-label="Federal Recalls">7</td>
+                <td data-label="Top Watch Area">Fuel-tank fill (270), Coolant bypass valve (218), Roof-rail leaks, 4 chassis/engine recalls</td>
+                <td data-label="PPI Priority"><span class="risk-tag risk-mid">Moderate-High</span></td>
+              </tr>
+              <tr>
+                <th scope="row">2021 Mazda CX-5</th>
+                <td class="num number" data-label="API Complaints">154</td>
+                <td class="num number" data-label="Core Mechanical">129 (83.8%)</td>
+                <td class="num number" data-label="Federal Recalls">0</td>
+                <td data-label="Top Watch Area">Engine (84 = 54.5%): 2.5T oil consumption / valve-stem seals &amp; timing-cover leaks</td>
+                <td data-label="PPI Priority"><span class="risk-tag risk-low">Targeted Engine PPI</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tabs + Expand All -->
+        <div class="car-controls">
+          <div class="car-tabs" role="tablist" aria-label="Select a vehicle from the 3-car sample report">
+            <button type="button" class="car-tab" role="tab" id="tab-2018_crv" aria-selected="true" aria-controls="panel-2018_crv" data-car-tab="2018_crv">1. 2018 Honda CR-V</button>
+            <button type="button" class="car-tab" role="tab" id="tab-2019_rav4" aria-selected="false" aria-controls="panel-2019_rav4" data-car-tab="2019_rav4">2. 2019 Toyota RAV4</button>
+            <button type="button" class="car-tab" role="tab" id="tab-2021_cx5" aria-selected="false" aria-controls="panel-2021_cx5" data-car-tab="2021_cx5">3. 2021 Mazda CX-5</button>
+          </div>
+          <button type="button" class="expand-toggle" id="expand-all-cars" aria-pressed="false">Expand all 3 cars</button>
+        </div>
+
+        <!-- Car Panels -->
+        <div class="car-panels">
+          <!-- CAR 1: 2018 HONDA CR-V -->
+          <article class="car-panel" id="panel-2018_crv" role="tabpanel" aria-labelledby="tab-2018_crv" data-car-panel="2018_crv">
+            <div class="car-panel-head">
+              <div>
+                <h3>Car 1: 2018 Honda CR-V</h3>
+                <p class="car-verdict-line"><strong>Bottom line:</strong> Highest complaint density of the three. Walk away from any 1.5L turbo example without documented recall completion, clean cold-start oil, and a clean full-module OBD-II scan.</p>
+              </div>
+              <span class="risk-tag risk-high">High PPI Risk · 5 Recalls</span>
+            </div>
+
+            <div class="kpi-strip">
+              <div class="kpi-box">
+                <div class="kpi-label">NHTSA Complaints</div>
+                <div class="kpi-val number">2,184</div>
+                <div class="kpi-sub">48 crashes · 2 fires · 48 injuries</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Core Mechanical / Safety</div>
+                <div class="kpi-val number">1,995 <span style="font-size:.85rem;font-weight:500;color:var(--muted);">(91.3%)</span></div>
+                <div class="kpi-sub">Engine, fuel, ADAS, steering, brakes</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Non-Core Filtered Out</div>
+                <div class="kpi-val number">189 <span style="font-size:.85rem;font-weight:500;color:var(--muted);">(8.7%)</span></div>
+                <div class="kpi-sub">Unknown/other, wipers, trim, glass</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Federal Recalls</div>
+                <div class="kpi-val number">5</div>
+                <div class="kpi-sub">Latest: May 2026 (26V332000)</div>
+              </div>
+            </div>
+
+            <div class="panel-grid">
+              <div>
+                <p class="subhead">Core System Complaint Breakdown</p>
+                <ul class="bar-list">
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Fuel / Propulsion System (incl. Fuel System, Gasoline)</span><span class="bar-count">615</span></div>
+                    <div class="bar-track"><div class="bar-fill high" style="width: 100%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Engine &amp; Engine Cooling</span><span class="bar-count">548</span></div>
+                    <div class="bar-track"><div class="bar-fill high" style="width: 89%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Forward Collision / Lane Departure / Speed Control</span><span class="bar-count">473</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 77%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Steering (Electric Power Steering)</span><span class="bar-count">338</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 55%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Electrical System</span><span class="bar-count">288</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 47%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Service &amp; Parking Brakes</span><span class="bar-count">200</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 33%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Power Train</span><span class="bar-count">67</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 11%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Non-core / unknown / visibility-only (filtered out)</span><span class="bar-count">189</span></div>
+                    <div class="bar-track"><div class="bar-fill muted" style="width: 31%;"></div></div>
+                  </li>
+                </ul>
+                <p class="bar-footnote">Distinct filings touching each NHTSA component group (834 of 2,184 CR-V filings tag multiple systems—e.g. Fuel + Engine together).</p>
+              </div>
+
+              <div>
+                <p class="subhead">Official NHTSA Safety Recalls (5 Campaigns)</p>
+                <ul class="recall-list">
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">26V332000</span><span class="recall-date">May 22, 2026</span></div>
+                    <span class="recall-comp">Air Bags: Front Passenger Seat Weight Sensor</span> — Sensor may crack and short circuit, causing unintended airbag deployment during a crash (expands 24V064; free dealer replacement).
+                  </li>
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">23V858000</span><span class="recall-date">Dec 19, 2023</span></div>
+                    <span class="recall-comp">Fuel System, Gasoline: Fuel Pump</span> — Low-pressure in-tank fuel pump may fail and stall the engine while driving (expands 21V215000 &amp; 20V314; free module replacement).
+                  </li>
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">23V158000</span><span class="recall-date">Mar 9, 2023</span></div>
+                    <span class="recall-comp">Seat Belts: Front Buckle Assembly</span> — Buckle channel can interfere with the release button and prevent latching (free button/buckle replacement).
+                  </li>
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">21V215000</span><span class="recall-date">Mar 25, 2021</span></div>
+                    <span class="recall-comp">Fuel System, Gasoline: Fuel Pump</span> — Earlier low-pressure fuel pump recall for 2018–2019 CR-V stalling risk (free replacement).
+                  </li>
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">18V663000</span><span class="recall-date">Sep 27, 2018</span></div>
+                    <span class="recall-comp">Steering: Electric Power Assist System</span> — Dislodged torque-sensor magnet can apply opposite steering assist at full lock (free steering gearbox replacement).
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="checklist-block">
+              <p class="subhead">Seller Questions &amp; Pre-Purchase Mechanic Checklist (2018 CR-V)</p>
+              <ol class="ppi-list">
+                <li><strong>Cold-start dipstick &amp; 1.5T oil-dilution check</strong> (236 filings cite oil dilution / gas smell in oil): Pull the dipstick before the engine warms up. Walk away or demand diagnostics if oil sits above the full mark or smells sharply of raw fuel; confirm Honda’s cold-weather ECU/HVAC update and ask about fuel-injector history (144 injector filings).</li>
+                <li><strong>Confirm fuel-pump recall closure by VIN</strong> (<span class="number">23V858000</span> / <span class="number">21V215000</span>; 99 fuel-pump filings): Run the 17-character VIN on NHTSA.gov and ask for the dealer receipt showing the updated pump module was installed.</li>
+                <li><strong>Highway steering “stickiness” test &amp; EPS check</strong> (338 steering filings + recall <span class="number">18V663000</span>): Drive straight at 55–65 mph and make tiny micro-corrections—feel for notchy resistance off center. Verify <span class="number">18V663000</span> is closed.</li>
+                <li><strong>Full-module OBD-II scan + battery load test</strong> (288 electrical &amp; 160 battery/all-warning-lights filings): Scan ABS, EPS, and Honda Sensing modules for stored history codes—not just an empty check-engine light.</li>
+                <li><strong>Honda Sensing radar / phantom-braking inspection</strong> (399 Forward Collision Avoidance filings): Inspect the front grille emblem/radar mount for collision repairs or loose brackets, and test Adaptive Cruise on an open road.</li>
+                <li><strong>Verify 2026 airbag sensor (<span class="number">26V332000</span>) &amp; front belt buckles (<span class="number">23V158000</span>)</strong> show zero open status on the VIN lookup before signing.</li>
+              </ol>
+            </div>
+
+            <div class="verify-strip">
+              <span class="verify-label">Verify 2018 CR-V Sources:</span>
+              <a href="https://www.nhtsa.gov/vehicle/2018/HONDA/CR-V/SUV/AWD" target="_blank" rel="noopener noreferrer" data-nhtsa-link="vehicle_page" data-car="2018_crv">NHTSA Vehicle Page</a>
+              <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer" data-nhtsa-link="vin_recalls" data-car="2018_crv">NHTSA VIN Recall Lookup</a>
+              <a href="https://api.nhtsa.gov/complaints/complaintsByVehicle?make=HONDA&amp;model=CR-V&amp;modelYear=2018" target="_blank" rel="noopener noreferrer" data-nhtsa-link="api_complaints" data-car="2018_crv">Raw Complaints API (JSON)</a>
+              <a href="https://api.nhtsa.gov/recalls/recallsByVehicle?make=HONDA&amp;model=CR-V&amp;modelYear=2018" target="_blank" rel="noopener noreferrer" data-nhtsa-link="api_recalls" data-car="2018_crv">Raw Recalls API (JSON)</a>
+            </div>
+          </article>
+
+          <!-- CAR 2: 2019 TOYOTA RAV4 -->
+          <article class="car-panel" id="panel-2019_rav4" role="tabpanel" aria-labelledby="tab-2019_rav4" data-car-panel="2019_rav4" hidden>
+            <div class="car-panel-head">
+              <div>
+                <h3>Car 2: 2019 Toyota RAV4</h3>
+                <p class="car-verdict-line"><strong>Bottom line:</strong> First year of the 5th-generation redesign. Strong long-term platform <em>only if</em> all 4 major chassis/engine recalls are closed, the coolant bypass valve is clean, and the roof rails haven’t leaked.</p>
+              </div>
+              <span class="risk-tag risk-mid">Moderate-High · 7 Recalls</span>
+            </div>
+
+            <div class="kpi-strip">
+              <div class="kpi-box">
+                <div class="kpi-label">NHTSA Complaints</div>
+                <div class="kpi-val number">894</div>
+                <div class="kpi-sub">25 crashes · 3 fires · 22 injuries</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Core Mechanical / Safety</div>
+                <div class="kpi-val number">703 <span style="font-size:.85rem;font-weight:500;color:var(--muted);">(78.6%)</span></div>
+                <div class="kpi-sub">Fuel, engine, electrical, powertrain</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Non-Core / Body Filtered</div>
+                <div class="kpi-val number">191 <span style="font-size:.85rem;font-weight:500;color:var(--muted);">(21.4%)</span></div>
+                <div class="kpi-sub">Incl. unknown/glass; roof leaks noted</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Federal Recalls</div>
+                <div class="kpi-val number">7</div>
+                <div class="kpi-sub">4 mechanical · 1 camera · 2 labels</div>
+              </div>
+            </div>
+
+            <div class="panel-grid">
+              <div>
+                <p class="subhead">Core System Complaint Breakdown</p>
+                <ul class="bar-list">
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Fuel / Propulsion System (incl. Fuel System)</span><span class="bar-count">270</span></div>
+                    <div class="bar-track"><div class="bar-fill high" style="width: 100%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Engine &amp; Engine Cooling</span><span class="bar-count">218</span></div>
+                    <div class="bar-track"><div class="bar-fill high" style="width: 81%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Electrical System</span><span class="bar-count">106</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 39%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Structure (roof-rail water leaks &amp; liftgate hinges)</span><span class="bar-count">92</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 34%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Power Train (8-speed shift hesitation / AWD)</span><span class="bar-count">84</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 31%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">ADAS / Forward Collision / Speed Control</span><span class="bar-count">54</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 20%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Air Bags &amp; Seat Belts</span><span class="bar-count">52</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 19%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Service Brakes (36) · Steering (33) · Suspension (17)</span><span class="bar-count">86</span></div>
+                    <div class="bar-track"><div class="bar-fill muted" style="width: 32%;"></div></div>
+                  </li>
+                </ul>
+                <p class="bar-footnote">228 of 894 RAV4 filings tag multiple systems. 191 filings carry only non-core tags (94 Unknown/Other, 47 Structure-only roof/hinge water intrusion, plus visibility/seats).</p>
+              </div>
+
+              <div>
+                <p class="subhead">Official NHTSA Safety Recalls (7 Campaigns)</p>
+                <ul class="recall-list">
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">20V682000</span><span class="recall-date">Nov 4, 2020</span></div>
+                    <span class="recall-comp">Fuel System, Gasoline: Fuel Pump</span> — Low-pressure in-tank fuel pump may fail and stall the engine (expands 20V-012; free replacement).
+                  </li>
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">20V373000</span><span class="recall-date">Jun 24, 2020</span></div>
+                    <span class="recall-comp">Steering: Electric Power Assist System</span> — Water may enter steering gearbox cover and disable power assist (free gearbox replacement).
+                  </li>
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">20V286000</span><span class="recall-date">May 20, 2020</span></div>
+                    <span class="recall-comp">Suspension: Front Lower Control Arms</span> — Front lower arms may crack and separate from front wheel assembly (free replacement of both arms).
+                  </li>
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">20V064000</span><span class="recall-date">Feb 6, 2020</span></div>
+                    <span class="recall-comp">Engine &amp; Engine Cooling (2.5L Block)</span> — Engine casting porosity can cause internal/external coolant leaks, overheating, or oil leak/fire risk (free inspection/block replacement).
+                  </li>
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">19V576000</span><span class="recall-date">Aug 6, 2019</span></div>
+                    <span class="recall-comp">Back Over Prevention: Backup Camera</span> — Damaged electrical connector may prevent reverse camera activation (free inspection/display fix).
+                  </li>
+                  <li class="recall-item">
+                    <div class="recall-top"><span class="recall-id">19V503000 &amp; 19V244000</span><span class="recall-date">Mar–Jun 2019</span></div>
+                    <span class="recall-comp">Equipment: Load Capacity Labels (SET / GST)</span> — Regional distributor recalls for inaccurate or illegible load-capacity stickers (free label replacement).
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="checklist-block">
+              <p class="subhead">Seller Questions &amp; Pre-Purchase Mechanic Checklist (2019 RAV4)</p>
+              <ol class="ppi-list">
+                <li><strong>Confirm all 4 mechanical recalls by VIN</strong> (<span class="number">20V064000</span> engine block, <span class="number">20V286000</span> front lower control arms, <span class="number">20V373000</span> steering gearbox, <span class="number">20V682000</span> fuel pump): Ask whether the vehicle fell inside the early-2019 casting-porosity build range.</li>
+                <li><strong>Coolant bypass valve &amp; cooling-system inspection</strong> (173 coolant filings—many citing an <em>“Engine Maintenance Required”</em> message from a failed coolant bypass valve outside warranty): Scan for stored cooling codes and look for dried pink coolant crust near the valve and block.</li>
+                <li><strong>Roof-rail water-leak check</strong> (93 water/roof-rail filings &amp; Toyota Customer Support Program <span class="number">22TE05</span>): Inspect the headliner above the A- and C-pillars for faint water rings, sniff for musty carpet, and ask if updated roof-rail clips/seals were installed.</li>
+                <li><strong>Low-speed 8-speed shift hesitation &amp; AWD transfer-case test</strong> (84 Power Train / 75 transmission hesitation filings): Test rolling stops (5–20 mph) for abrupt downshift lurch or throttle lag; inspect AWD transfer case &amp; rear differential seals on the lift.</li>
+                <li><strong>Fuel-tank refill capacity question</strong> (206 refueling/tank-capacity filings, especially on Hybrid trims): Ask if the tank takes a full ~11–13+ gal fill without the gas nozzle clicking off early around 8–9 gallons.</li>
+                <li><strong>Power liftgate hinges &amp; backup camera</strong> (25 liftgate filings + <span class="number">19V576000</span>): Cycle the power hatch 3 times watching for hinge flex, popping noises, or uneven rear panel gaps.</li>
+              </ol>
+            </div>
+
+            <div class="verify-strip">
+              <span class="verify-label">Verify 2019 RAV4 Sources:</span>
+              <a href="https://www.nhtsa.gov/vehicle/2019/TOYOTA/RAV4/SUV/AWD" target="_blank" rel="noopener noreferrer" data-nhtsa-link="vehicle_page" data-car="2019_rav4">NHTSA Vehicle Page</a>
+              <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer" data-nhtsa-link="vin_recalls" data-car="2019_rav4">NHTSA VIN Recall Lookup</a>
+              <a href="https://api.nhtsa.gov/complaints/complaintsByVehicle?make=TOYOTA&amp;model=RAV4&amp;modelYear=2019" target="_blank" rel="noopener noreferrer" data-nhtsa-link="api_complaints" data-car="2019_rav4">Raw Complaints API (JSON)</a>
+              <a href="https://api.nhtsa.gov/recalls/recallsByVehicle?make=TOYOTA&amp;model=RAV4&amp;modelYear=2019" target="_blank" rel="noopener noreferrer" data-nhtsa-link="api_recalls" data-car="2019_rav4">Raw Recalls API (JSON)</a>
+            </div>
+          </article>
+
+          <!-- CAR 3: 2021 MAZDA CX-5 -->
+          <article class="car-panel" id="panel-2021_cx5" role="tabpanel" aria-labelledby="tab-2021_cx5" data-car-panel="2021_cx5" hidden>
+            <div class="car-panel-head">
+              <div>
+                <h3>Car 3: 2021 Mazda CX-5</h3>
+                <p class="car-verdict-line"><strong>Bottom line:</strong> Cleanest overall record (154 complaints, 0 recalls)—yet <strong>54.5% of all complaints hit the Engine</strong>. Best candidate of the three <em>after</em> verifying oil-consumption history (especially 2.5T turbo) and lifting the splash shield to check the timing cover.</p>
+              </div>
+              <span class="risk-tag risk-low">0 Recalls · Engine Focus</span>
+            </div>
+
+            <div class="kpi-strip">
+              <div class="kpi-box">
+                <div class="kpi-label">NHTSA Complaints</div>
+                <div class="kpi-val number">154</div>
+                <div class="kpi-sub">10 crashes · 0 fires · 8 injuries</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Core Mechanical / Safety</div>
+                <div class="kpi-val number">129 <span style="font-size:.85rem;font-weight:500;color:var(--muted);">(83.8%)</span></div>
+                <div class="kpi-sub">84 of 154 filings (54.5%) = Engine</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Non-Core Filtered Out</div>
+                <div class="kpi-val number">25 <span style="font-size:.85rem;font-weight:500;color:var(--muted);">(16.2%)</span></div>
+                <div class="kpi-sub">Unknown/other, wipers, tires, glass</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Federal Recalls</div>
+                <div class="kpi-val number">0</div>
+                <div class="kpi-sub">Verified 0 recalls via NHTSA API</div>
+              </div>
+            </div>
+
+            <div class="panel-grid">
+              <div>
+                <p class="subhead">Core System Complaint Breakdown</p>
+                <ul class="bar-list">
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Engine &amp; Engine Cooling (54.5% of all filings)</span><span class="bar-count">84</span></div>
+                    <div class="bar-track"><div class="bar-fill high" style="width: 100%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Forward Collision / Lane Departure / Speed Control</span><span class="bar-count">21</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 25%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Power Train (incl. rear differential reports)</span><span class="bar-count">20</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 24%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Electrical System</span><span class="bar-count">14</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 17%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Service Brakes</span><span class="bar-count">12</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 14%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Fuel / Propulsion System</span><span class="bar-count">8</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 10%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Air Bags (5) · Suspension (4) · Steering (3)</span><span class="bar-count">12</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: 14%;"></div></div>
+                  </li>
+                  <li>
+                    <div class="bar-row-head"><span class="bar-name">Non-core / unknown / visibility-only (filtered out)</span><span class="bar-count">25</span></div>
+                    <div class="bar-track"><div class="bar-fill muted" style="width: 30%;"></div></div>
+                  </li>
+                </ul>
+                <p class="bar-footnote">44 of 154 CX-5 filings tag multiple systems. Filtering out 25 non-core records reveals how heavily complaints cluster around engine oil loss and seals.</p>
+              </div>
+
+              <div>
+                <p class="subhead">Official NHTSA Safety Recalls (0 Campaigns)</p>
+                <div class="zero-recall-box">
+                  <strong>0 federal safety recalls</strong> are on file with NHTSA for the 2021 Mazda CX-5 as of Dec 17, 2026.<br><br>
+                  <strong>Why “0 recalls” is not a free pass:</strong> A recall only happens when NHTSA and the automaker declare a safety defect. Here, <strong>84 of 154 complaints (54.5%) hit the Engine</strong>—concentrated in excessive oil consumption / low-oil warnings (<strong>59</strong> filings, heavily tied to 2.5T valve-stem seals) and timing-cover / gasket oil leaks (<strong>21</strong> filings) that can hit right after warranty expires.
+                </div>
+              </div>
+            </div>
+
+            <div class="checklist-block">
+              <p class="subhead">Seller Questions &amp; Pre-Purchase Mechanic Checklist (2021 CX-5)</p>
+              <ol class="ppi-list">
+                <li><strong>Confirm engine trim &amp; 2.5T oil-consumption / valve-stem seal history</strong> (59 low-oil / oil-consumption filings): If considering a 2.5 Turbo trim (Carbon Turbo, Grand Touring Reserve, Signature), ask for service records showing whether Mazda’s valve-stem seal TSB repair was completed; check dipstick level and inspect tailpipes for heavy oily soot.</li>
+                <li><strong>Lift inspection of the front timing cover &amp; oil pan seals</strong> (21 timing-cover / gasket oil-leak filings): Have your PPI mechanic pull the lower splash shield and look for oil weeping along the timing chain cover—an expensive out-of-warranty reseal.</li>
+                <li><strong>AWD rear differential &amp; drivetrain road test</strong> (20 Power Train filings incl. rear differential failures): Listen for whining or humming at 35–55 mph and binding on tight parking-lot turns; check rear diff housing for fluid leaks on the lift.</li>
+                <li><strong>Cold coolant reservoir &amp; thermostat check</strong> (internal coolant-loss reports inside the 84 engine filings): Verify coolant sits at Full cold, look for crusty residue around hoses/head, and scan for pending thermostat codes (<span class="number">P0126</span>).</li>
+                <li><strong>Smart Brake Support (SCBS) &amp; brake-pedal check</strong> (21 ADAS &amp; 12 Service Brakes filings): Ask if the windshield was replaced (camera recalibration) and confirm smooth, consistent brake-pedal feel without false collision warnings.</li>
+              </ol>
+            </div>
+
+            <div class="verify-strip">
+              <span class="verify-label">Verify 2021 CX-5 Sources:</span>
+              <a href="https://www.nhtsa.gov/vehicle/2021/MAZDA/CX-5/SUV/AWD" target="_blank" rel="noopener noreferrer" data-nhtsa-link="vehicle_page" data-car="2021_cx5">NHTSA Vehicle Page</a>
+              <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer" data-nhtsa-link="vin_recalls" data-car="2021_cx5">NHTSA VIN Recall Lookup</a>
+              <a href="https://api.nhtsa.gov/complaints/complaintsByVehicle?make=MAZDA&amp;model=CX-5&amp;modelYear=2021" target="_blank" rel="noopener noreferrer" data-nhtsa-link="api_complaints" data-car="2021_cx5">Raw Complaints API (JSON)</a>
+              <a href="https://api.nhtsa.gov/SafetyRatings/VehicleId/15172" target="_blank" rel="noopener noreferrer" data-nhtsa-link="api_recalls" data-car="2021_cx5">NHTSA Official Recall Count JSON (0)</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="boundary-box">
+          <strong>Honest boundary:</strong> NHTSA data shows model-year mechanical patterns and federal safety recalls so you know which listings to skip and what to hand your mechanic. It <strong>does not replace an in-person pre-purchase inspection (PPI) on a lift</strong> or a VIN title/accident report (Carfax / AutoCheck).
+        </div>
+
+        <div class="sample-cta-band">
+          <div class="sample-cta-copy">
+            <strong>Want this exact breakdown for the 2–3 cars on your shortlist?</strong>
+            <span>Any U.S. make, model, or year · Delivered within 24 hours · Full refund if not useful</span>
+          </div>
+          <a class="primary" href="mailto:tangyij8@gmail.com" data-checkout-cta data-cta-location="sample">Run This Exact Check on My 3 Cars ($19)</a>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS + OFFER STACK + RISK REVERSAL -->
+      <section class="section-block" id="car-check" aria-labelledby="offer-title">
+        <p class="section-label">How It Works · 3-Car NHTSA Check</p>
+        <h2 id="offer-title">From listing links to a 1-page mechanic checklist in under 24 hours</h2>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <p class="step-num">Step 01</p>
+            <h3>Pay $19 flat</h3>
+            <p>One-time payment covers up to 3 specific used cars—any U.S. make, model, or year. No account or subscription.</p>
+          </div>
+          <div class="step-card">
+            <p class="step-num">Step 02</p>
+            <h3>Email your 2–3 cars</h3>
+            <p>Send listing links (or make, model, year &amp; trim), optional VINs, and when you plan to test drive.</p>
+          </div>
+          <div class="step-card">
+            <p class="step-num">Step 03</p>
+            <h3>Get your report in &lt;24h</h3>
+            <p>Receive a side-by-side NHTSA breakdown with clickable federal sources + a 1-page car-specific mechanic checklist.</p>
+          </div>
+        </div>
+
+        <div class="offer-stack">
+          <div>
+            <p class="section-label">What’s inside your $19 report</p>
+            <h3>Everything you need before booking a PPI or negotiating</h3>
+            <ul class="deliverables">
+              <li><strong>Noise-filtered NHTSA breakdown (up to 3 cars)</strong> — separates engine, transmission, fuel, brake, steering &amp; electrical patterns from infotainment/cosmetic clutter.</li>
+              <li><strong>Open recall &amp; campaign verification</strong> — exact federal campaign IDs, remedies, and VIN check instructions with clickable NHTSA source links.</li>
+              <li><strong>Plain-English walk-away vs. inspect-first ranking</strong> — clear comparison across your shortlisted model years so you spend your $150–$200 PPI fee on the right car.</li>
+              <li><strong>1-page car-specific seller &amp; mechanic checklist</strong> — concrete cold-start, road-test, OBD-II, and lift checks tailored to each car’s actual failure filings.</li>
+            </ul>
+          </div>
+
+          <div class="offer-box" id="offer-cta-wrap">
+            <div>
+              <div class="price-line">
+                <span class="price-big">$19</span>
+                <span class="price-note">flat · up to 3 U.S. used cars</span>
+              </div>
+              <ul class="terms">
+                <li><strong>Delivered within 24 hours</strong> (in time for your weekend test drive)</li>
+                <li><strong>Up to 5 buyers a week</strong> so I review the filings and write every report myself</li>
+                <li><strong>100% refund guarantee</strong> if you don’t find it useful or if I miss 24 hours</li>
+                <li><strong>Honest scope:</strong> Independent federal-data research to prepare your PPI—not a physical inspection or Carfax</li>
+              </ul>
+            </div>
+
+            <div>
+              <a class="primary" id="checkout" href="mailto:tangyij8@gmail.com" data-checkout-cta data-cta-location="offer">Check My 3 Shortlisted Cars ($19)</a>
+              <button class="primary" type="button" id="request" aria-expanded="false" aria-controls="email-panel" data-cta-location="offer" hidden>Request a 3-Car Check ($19)</button>
+              <p class="offer-micro">Questions before ordering? Email <a href="mailto:tangyij8@gmail.com">tangyij8@gmail.com</a> directly.</p>
+
+              <div class="email-panel" id="email-panel" hidden>
+                <p>Send up to 3 listing links or the make, model, year and trim of each car to <a id="email-address" href="mailto:tangyij8@gmail.com">tangyij8@gmail.com</a>. Include when you plan to buy. A VIN, if available, helps me check open recalls.</p>
+                <div class="email-actions">
+                  <a id="email-draft" href="mailto:tangyij8@gmail.com">Open email draft</a>
+                  <button class="copy-button" type="button" id="copy-template">Copy email template</button>
+                </div>
+                <p class="copy-status" id="copy-status" role="status"></p>
+                <textarea class="template" id="email-template" aria-label="Email template" readonly hidden></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ OBJECTION HANDLING -->
+      <section class="section-block" id="faq" aria-labelledby="faq-title">
+        <p class="section-label">Frequently Asked Questions</p>
+        <h2 id="faq-title">Straight answers before you decide</h2>
+        <div class="faq-list">
+          <details class="faq-item" data-faq-id="only_suvs">
+            <summary>Does this only cover compact SUVs?</summary>
+            <div class="faq-body">
+              <p><strong>No—any U.S.-market used car is covered:</strong> sedans, hatchbacks, hybrids, trucks, minivans, or SUVs (any make, model, or year with NHTSA records). The compact SUV table further down this page is just a free 10-model public sample.</p>
+            </div>
+          </details>
+          <details class="faq-item" data-faq-id="diy_nhtsa">
+            <summary>Can’t I check NHTSA.gov myself for free?</summary>
+            <div class="faq-body">
+              <p><strong>Yes, and I link directly to the raw NHTSA pages and APIs.</strong> Most buyers pay $19 because NHTSA’s raw feed mixes minor screen/trim gripes with stalling and engine failures, doesn’t group multi-tagged mechanical patterns cleanly across 3 competing cars, and takes 2–3 hours to turn into specific lift and test-drive checks.</p>
+            </div>
+          </details>
+          <details class="faq-item" data-faq-id="generic_ai">
+            <summary>Is this a generic AI-generated checklist?</summary>
+            <div class="faq-body">
+              <p><strong>No.</strong> Every report is pulled directly from live official NHTSA complaint and recall records, capped at <strong>5 buyers per week</strong> so I inspect the actual component breakdowns and recall campaigns myself. You get clickable federal source links so you can verify every single count and campaign ID.</p>
+            </div>
+          </details>
+          <details class="faq-item" data-faq-id="turnaround_refund">
+            <summary>Will I receive it before my weekend test drive? What’s the refund policy?</summary>
+            <div class="faq-body">
+              <p><strong>Reports are delivered by email within 24 hours</strong> of receiving your 2–3 cars (and if your test drive is sooner, tell me your deadline in the email). If I miss the 24-hour window—or if you read the report and simply don’t find it useful—reply to the email for a <strong>full $19 refund</strong>, no hassle.</p>
+            </div>
+          </details>
+          <details class="faq-item" data-faq-id="ppi_carfax">
+            <summary>Does this replace a mechanic’s pre-purchase inspection (PPI) or Carfax?</summary>
+            <div class="faq-body">
+              <p><strong>No.</strong> NHTSA records reveal known model-year failure patterns and federal safety recalls, not whether one specific car was flooded, crashed, or neglected. Use this $19 report first to eliminate risky model years and hand your local mechanic a targeted 1-page checklist—so your $150–$200 PPI focuses on the exact failure points that matter.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- FREE PUBLIC SAMPLE: COMPACT SUV COMPLAINT RATES (PRESERVED) -->
+      <section class="section-block" id="free-suv-data" aria-labelledby="sample-title">
+        <div class="dataset-wrap">
+          <p class="section-label">Free Public Dataset Sample · 10 Compact SUVs (2017–2023)</p>
+          <h2 id="sample-title">Compact SUV complaint rates</h2>
+          <p class="dataset-note">10 popular SUVs, 2017–2023. Early rate is engine or powertrain complaints per 100,000 U.S. sales.</p>
+          <p class="scope-callout"><strong>Note:</strong> This free table is a 10-SUV public demo. The <a href="#car-check">$19 3-Car Check above</a> covers <strong>any U.S. make, model, or year</strong> (sedans, hybrids, trucks, minivans, or SUVs).</p>
+
+          <noscript><p class="footnote">Enable JavaScript to browse the saved data on this page.</p></noscript>
+          <div class="filters" id="filters" hidden>
+            <label>Model <select id="model"><option value="">All models</option></select></label>
+            <label>Year <select id="year"><option value="">All years</option></select></label>
+          </div>
+          <p class="results" id="results" role="status"></p>
+          <table aria-label="NHTSA compact SUV complaint rates by model year" aria-describedby="rate-note" id="rate-table" hidden>
+            <colgroup><col><col class="year"><col class="rate"><col class="toggle"></colgroup>
+            <thead><tr><th scope="col">Model</th><th scope="col">Year</th><th scope="col">Early rate</th><td></td></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="footnote" id="rate-note">Voluntary reports are a proxy for complaint frequency. They don’t estimate the chance of failure. <a href="#method">How I counted</a>.</p>
+          <p class="footnote"><strong>N/A*</strong> means the NHTSA API and bulk files disagree on coverage. Expand the row to see the difference.</p>
         </div>
       </section>
     </main>
 
     <footer id="method">
       <h2>Sources &amp; method</h2>
-      <p>I count distinct NHTSA complaints tagged Engine or Power Train filed in the three calendar years starting January 1 of the model year. The denominator is U.S. sales of that nameplate in the first of those years. Calendar-year sales can mix model years, trims and powertrains.</p>
-      <p>Total complaints and recall campaigns are snapshot counts for the full model year record. Check the VIN with NHTSA to see whether an individual car has an open recall.</p>
+      <p>For the free compact SUV table above, I count distinct NHTSA complaints tagged Engine or Power Train filed in the three calendar years starting January 1 of the model year. The denominator is U.S. sales of that nameplate in the first of those years. Calendar-year sales can mix model years, trims and powertrains.</p>
+      <p>Total complaints and recall campaigns in the 10-SUV table are snapshot counts for the full model year record; the 3-car sample report above reflects a live NHTSA API pull verified on Dec 17, 2026. Check the VIN with NHTSA to see whether an individual car has an open recall.</p>
       <p class="source-links">
-        <a href="https://www.nhtsa.gov/nhtsa-datasets-and-apis">NHTSA data &amp; APIs</a>
-        <a href="https://www.nhtsa.gov/recalls">NHTSA VIN recall lookup</a>
+        <a href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener noreferrer">NHTSA data &amp; APIs</a>
+        <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer">NHTSA VIN recall lookup</a>
         <a href="mailto:tangyij8@gmail.com">tangyij8@gmail.com</a>
       </p>
     </footer>
+  </div>
+
+  <!-- MOBILE STICKY CTA BAR -->
+  <div class="mobile-sticky" id="mobile-sticky-cta" aria-label="Quick checkout bar">
+    <div class="sticky-meta">
+      <strong>$19 · 3-Car Check</strong>
+      <span>Any U.S. car · &lt;24h delivery</span>
+    </div>
+    <a class="primary" href="mailto:tangyij8@gmail.com" data-checkout-cta data-cta-location="sticky_mobile">Check My 3 Cars</a>
   </div>
 
   <template id="row-template">
@@ -333,159 +1792,434 @@
     ]
   </script>
   <script>
-    const data = JSON.parse(document.getElementById("data").textContent);
-    const modelFilter = document.getElementById("model");
-    const yearFilter = document.getElementById("year");
-    const rows = document.getElementById("rows");
-    const rowTemplate = document.getElementById("row-template");
-    const results = document.getElementById("results");
-    const integers = new Intl.NumberFormat("en-US");
-    const decimals = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    (() => {
+      // ============================================================
+      // 1. Attribution & Sanitized Query Parameters (0-cookie)
+      // ============================================================
+      const query = new URLSearchParams(location.search);
+      const safeTag = (key) => {
+        const val = (query.get(key) || "").trim();
+        return /^[A-Za-z0-9_-]{1,60}$/.test(val) ? val : "";
+      };
+      const tags = ["src", "ref"]
+        .map(key => [key, safeTag(key)])
+        .filter(([, value]) => Boolean(value));
 
-    const models = [...new Set(data.map(row => row.model))].sort();
-    const years = [...new Set(data.map(row => row.year))].sort();
-    for (const model of models) modelFilter.add(new Option(model, model));
-    for (const year of years) yearFilter.add(new Option(year, year));
-    modelFilter.value = "Honda CR-V";
-
-    function buildRow(row) {
-      const fragment = rowTemplate.content.cloneNode(true);
-      const summary = fragment.querySelector(".result-row");
-      const detail = fragment.querySelector(".details-row");
-      const button = fragment.querySelector(".row-button");
-      const rateCell = fragment.querySelector(".rate-cell span");
-      const rate = row.rate === null ? "N/A*" : decimals.format(row.rate);
-      button.textContent = row.model;
-      button.setAttribute("aria-label", `${row.model} ${row.year} details`);
-      detail.id = `details-${row.model.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${row.year}`;
-      button.setAttribute("aria-controls", detail.id);
-      fragment.querySelector(".year-cell").textContent = row.year;
-      rateCell.textContent = rate;
-      if (row.rate === null) rateCell.classList.add("unavailable");
-      if (row.model === "Honda CR-V" && row.year === 2018) rateCell.classList.add("rate-high");
-      if (row.model === "Honda CR-V" && row.year === 2019) rateCell.classList.add("rate-example");
-      fragment.querySelector(".complaints").textContent = integers.format(row.complaints);
-      fragment.querySelector(".recalls").textContent = integers.format(row.recalls);
-      fragment.querySelector(".early-rate").textContent = rate;
-
-      if (row.coverageNote) {
-        fragment.querySelector(".complaint-label").textContent = "API complaints";
-        fragment.querySelector(".recall-label").textContent = "API recall campaigns";
-        const coverage = fragment.querySelector(".coverage");
-        coverage.textContent = row.coverageNote;
-        coverage.hidden = false;
+      const attributionMeta = {};
+      for (const key of ["src", "ref", "utm_source", "utm_campaign"]) {
+        const v = safeTag(key);
+        if (v) attributionMeta[key] = v;
       }
-      if (row.salesScopeNote) {
-        const scope = fragment.querySelector(".scope");
-        scope.textContent = row.salesScopeNote;
-        scope.hidden = false;
+
+      // ============================================================
+      // 2. Strictly 0-Cookie Funnel Analytics Engine
+      //    Never reads or writes cookies, localStorage, or sessionStorage.
+      // ============================================================
+      const debugAnalytics = query.get("debug_analytics") === "1";
+      const gcCode = (ANALYTICS_CONFIG && typeof ANALYTICS_CONFIG.goatcounterCode === "string")
+        ? ANALYTICS_CONFIG.goatcounterCode.trim().replace(/[^a-zA-Z0-9-]/g, "")
+        : "";
+      const cfToken = (ANALYTICS_CONFIG && typeof ANALYTICS_CONFIG.cfBeaconToken === "string")
+        ? ANALYTICS_CONFIG.cfBeaconToken.trim()
+        : "";
+      const beaconUrl = (ANALYTICS_CONFIG && typeof ANALYTICS_CONFIG.beaconEndpoint === "string")
+        ? ANALYTICS_CONFIG.beaconEndpoint.trim()
+        : "";
+
+      const gcQueue = [];
+      let gcScriptLoaded = false;
+
+      if (debugAnalytics) {
+        window.__stanAnalyticsEvents = [];
       }
-      summary.addEventListener("click", () => {
-        const expanded = detail.hidden;
-        detail.hidden = !expanded;
-        summary.classList.toggle("open", expanded);
-        button.setAttribute("aria-expanded", String(expanded));
+
+      function flushGoatCounter() {
+        if (!window.goatcounter || typeof window.goatcounter.count !== "function") return;
+        while (gcQueue.length) {
+          const item = gcQueue.shift();
+          try {
+            window.goatcounter.count(item);
+          } catch {}
+        }
+      }
+
+      if (gcCode) {
+        const gcScript = document.createElement("script");
+        gcScript.async = true;
+        gcScript.src = "https://gc.zgo.at/count.js";
+        gcScript.setAttribute("data-goatcounter", `https://${gcCode}.goatcounter.com/count`);
+        gcScript.addEventListener("load", () => {
+          gcScriptLoaded = true;
+          flushGoatCounter();
+        });
+        document.head.appendChild(gcScript);
+      }
+
+      if (cfToken) {
+        const cfScript = document.createElement("script");
+        cfScript.defer = true;
+        cfScript.src = "https://static.cloudflareinsights.com/beacon.min.js";
+        cfScript.setAttribute("data-cf-beacon", JSON.stringify({ token: cfToken }));
+        document.head.appendChild(cfScript);
+      }
+
+      function sanitizePathSegment(v) {
+        return String(v || "").toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_|_$/g, "").slice(0, 48);
+      }
+
+      function trackEvent(eventName, props = {}) {
+        const payload = {
+          event: eventName,
+          ts: Date.now(),
+          ...attributionMeta,
+          ...props
+        };
+
+        if (debugAnalytics) {
+          window.__stanAnalyticsEvents.push(payload);
+          if (typeof console !== "undefined" && console.info) {
+            console.info("[stan-analytics]", payload);
+          }
+        }
+
+        if (gcCode) {
+          const suffix = [props.location, props.car, props.link_type, props.question, props.viewport, props.mode]
+            .filter(Boolean)
+            .map(sanitizePathSegment)
+            .filter(Boolean)
+            .join("/");
+          const gcPayload = {
+            path: `event/${sanitizePathSegment(eventName)}${suffix ? "/" + suffix : ""}`,
+            title: JSON.stringify({ ...attributionMeta, ...props }).slice(0, 180),
+            event: true
+          };
+          if (gcScriptLoaded && window.goatcounter && typeof window.goatcounter.count === "function") {
+            try { window.goatcounter.count(gcPayload); } catch {}
+          } else {
+            gcQueue.push(gcPayload);
+          }
+        }
+
+        if (beaconUrl && typeof navigator.sendBeacon === "function") {
+          try {
+            const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+            navigator.sendBeacon(beaconUrl, blob);
+          } catch {}
+        }
+      }
+
+      trackEvent("page_view", {
+        viewport: window.innerWidth <= 750 ? "mobile" : "desktop"
       });
-      return fragment;
-    }
 
-    function renderRows() {
-      const model = modelFilter.value;
-      const year = yearFilter.value;
-      const matches = data.filter(row => (!model || row.model === model) && (!year || String(row.year) === year));
-      rows.replaceChildren(...matches.map(buildRow));
-      results.textContent = `${matches.length} of ${data.length} model years · Select a row for details.`;
-    }
+      // ============================================================
+      // 3. Payment & Email Fallback Logic (Preserved)
+      // ============================================================
+      const email = "tangyij8@gmail.com";
+      const subject = "3-Car Check" + tags.map(([key, value]) => ` [${key}=${value}]`).join("");
+      const message = [
+        "Hi Stan,",
+        "",
+        "Could you check these cars for me?",
+        "1. [Listing URL, or make / model / year / trim]",
+        "2. [Listing URL, or make / model / year / trim]",
+        "3. [Listing URL, or make / model / year / trim]",
+        "",
+        "I'm hoping to buy by: [date]",
+        "VINs, if available: ",
+        "",
+        "Thanks!"
+      ].join("\r\n");
+      const draft = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
 
-    modelFilter.addEventListener("change", renderRows);
-    yearFilter.addEventListener("change", renderRows);
-    renderRows();
-    document.getElementById("filters").hidden = false;
-    document.getElementById("rate-table").hidden = false;
+      const checkoutLink = document.getElementById("checkout");
+      const requestBtn = document.getElementById("request");
+      const panel = document.getElementById("email-panel");
+      const template = document.getElementById("email-template");
+      const copyStatus = document.getElementById("copy-status");
+      const allCheckoutCtas = [...document.querySelectorAll("[data-checkout-cta]")];
 
-    const query = new URLSearchParams(location.search);
-    const tags = ["src", "ref"]
-      .map(key => [key, (query.get(key) || "").trim()])
-      .filter(([, value]) => /^[A-Za-z0-9_-]{1,60}$/.test(value));
-    const email = "tangyij8@gmail.com";
-    const subject = "3-Car Check" + tags.map(([key, value]) => ` [${key}=${value}]`).join("");
-    const message = [
-      "Hi Stan,",
-      "",
-      "Could you check these cars for me?",
-      "1. [Listing URL, or make / model / year / trim]",
-      "2. [Listing URL, or make / model / year / trim]",
-      "3. [Listing URL, or make / model / year / trim]",
-      "",
-      "I'm hoping to buy by: [date]",
-      "VINs, if available: ",
-      "",
-      "Thanks!"
-    ].join("\r\n");
-    const draft = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
-    const checkoutLink = document.getElementById("checkout");
-    const request = document.getElementById("request");
-    const panel = document.getElementById("email-panel");
-    const template = document.getElementById("email-template");
-    const copyStatus = document.getElementById("copy-status");
+      function paymentLink(configuredUrl) {
+        if (!configuredUrl || !configuredUrl.trim()) return null;
+        try {
+          const url = new URL(configuredUrl);
+          if (url.protocol !== "https:") return null;
+          if (!tags.length) return url;
 
-    function paymentLink(configuredUrl) {
-      if (!configuredUrl.trim()) return null;
-      try {
-        const url = new URL(configuredUrl);
-        if (url.protocol !== "https:") return null;
-        if (!tags.length) return url;
-
-        for (const [key, value] of tags) url.searchParams.set(key, value);
-        const attribution = tags.map(([key, value]) => `${key}-${value}`).join("_");
-        for (const [key, value] of Object.entries({
-          utm_source: "stan_data",
-          utm_medium: "referral",
-          utm_campaign: `car_check_${attribution}`,
-          utm_content: attribution
-        })) {
-          if (!url.searchParams.has(key)) url.searchParams.set(key, value);
+          for (const [key, value] of tags) url.searchParams.set(key, value);
+          const attribution = tags.map(([key, value]) => `${key}-${value}`).join("_");
+          for (const [key, value] of Object.entries({
+            utm_source: "stan_data",
+            utm_medium: "referral",
+            utm_campaign: `car_check_${attribution}`,
+            utm_content: attribution
+          })) {
+            if (!url.searchParams.has(key)) url.searchParams.set(key, value);
+          }
+          if (url.hostname === "buy.stripe.com" && !url.searchParams.has("client_reference_id")) {
+            url.searchParams.set("client_reference_id", attribution);
+          }
+          return url;
+        } catch {
+          return null;
         }
-        if (url.hostname === "buy.stripe.com" && !url.searchParams.has("client_reference_id")) {
-          url.searchParams.set("client_reference_id", attribution);
+      }
+
+      function openEmailFallback(locationName, toggleIfAlreadyOpen = false) {
+        const shouldOpen = toggleIfAlreadyOpen ? panel.hidden : true;
+        panel.hidden = !shouldOpen;
+        requestBtn.setAttribute("aria-expanded", String(shouldOpen));
+        if (shouldOpen) {
+          trackEvent("email_fallback_open", { location: locationName });
+          const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+          panel.scrollIntoView({ block: "nearest", behavior: motion });
         }
-        return url;
-      } catch {
-        return null;
       }
-    }
 
-    const payment = paymentLink(CHECKOUT_URL);
-    if (payment) {
-      checkoutLink.href = payment.href;
-    } else {
-      checkoutLink.hidden = true;
-      request.hidden = false;
-    }
+      const payment = paymentLink(CHECKOUT_URL);
 
-    document.getElementById("email-address").href = draft;
-    document.getElementById("email-draft").href = draft;
-    template.value = `To: ${email}\nSubject: ${subject}\n\n${message}`;
-    request.addEventListener("click", () => {
-      const expanded = panel.hidden;
-      panel.hidden = !expanded;
-      request.setAttribute("aria-expanded", String(expanded));
-      if (expanded) {
-        const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-        panel.scrollIntoView({ block: "nearest", behavior: motion });
+      if (payment) {
+        for (const cta of allCheckoutCtas) {
+          cta.href = payment.href;
+          cta.addEventListener("click", () => {
+            // Never preventDefault or delay navigation
+            trackEvent("cta_checkout_click", {
+              location: cta.dataset.ctaLocation || "unknown",
+              mode: "checkout"
+            });
+          });
+        }
+      } else {
+        checkoutLink.hidden = true;
+        requestBtn.hidden = false;
+        for (const cta of allCheckoutCtas) {
+          if (cta === checkoutLink) continue;
+          cta.href = "#car-check";
+          cta.addEventListener("click", (e) => {
+            e.preventDefault();
+            const loc = cta.dataset.ctaLocation || "unknown";
+            trackEvent("cta_checkout_click", { location: loc, mode: "email_fallback" });
+            openEmailFallback(loc, false);
+          });
+        }
       }
-    });
-    document.getElementById("copy-template").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(template.value);
-        copyStatus.textContent = "Email template copied.";
-      } catch {
-        template.hidden = false;
-        template.focus();
-        template.select();
-        copyStatus.textContent = "Select and copy the template below.";
+
+      document.getElementById("email-address").href = draft;
+      const emailDraftEl = document.getElementById("email-draft");
+      emailDraftEl.href = draft;
+      template.value = `To: ${email}\nSubject: ${subject}\n\n${message}`;
+
+      requestBtn.addEventListener("click", () => {
+        trackEvent("cta_checkout_click", { location: "offer", mode: "email_fallback" });
+        openEmailFallback("offer", true);
+      });
+
+      emailDraftEl.addEventListener("click", () => {
+        trackEvent("email_draft_click", {});
+      });
+
+      document.getElementById("copy-template").addEventListener("click", async () => {
+        trackEvent("email_template_copy", {});
+        try {
+          await navigator.clipboard.writeText(template.value);
+          copyStatus.textContent = "Email template copied.";
+        } catch {
+          template.hidden = false;
+          template.focus();
+          template.select();
+          copyStatus.textContent = "Select and copy the template below.";
+        }
+      });
+
+      // ============================================================
+      // 4. Interactive 3-Car Sample Report Tabs & Expand-All
+      // ============================================================
+      const carTabs = [...document.querySelectorAll("[data-car-tab]")];
+      const carPanels = [...document.querySelectorAll("[data-car-panel]")];
+      const expandAllBtn = document.getElementById("expand-all-cars");
+      let activeCar = "2018_crv";
+      let expandAllMode = false;
+
+      function syncCarPanels() {
+        for (const tab of carTabs) {
+          const isSelected = !expandAllMode && tab.dataset.carTab === activeCar;
+          tab.setAttribute("aria-selected", String(isSelected));
+        }
+        for (const p of carPanels) {
+          p.hidden = expandAllMode ? false : (p.dataset.carPanel !== activeCar);
+        }
+        expandAllBtn.setAttribute("aria-pressed", String(expandAllMode));
+        expandAllBtn.textContent = expandAllMode ? "Show one car at a time" : "Expand all 3 cars";
       }
-    });
+
+      for (const tab of carTabs) {
+        tab.addEventListener("click", () => {
+          expandAllMode = false;
+          activeCar = tab.dataset.carTab;
+          syncCarPanels();
+          trackEvent("sample_car_select", { car: activeCar });
+        });
+      }
+
+      expandAllBtn.addEventListener("click", () => {
+        expandAllMode = !expandAllMode;
+        syncCarPanels();
+        trackEvent("sample_car_select", { car: expandAllMode ? "expand_all" : activeCar });
+      });
+
+      // Sample jump links & NHTSA verification links
+      for (const jump of document.querySelectorAll("[data-sample-jump]")) {
+        jump.addEventListener("click", () => {
+          trackEvent("sample_jump_click", { location: jump.dataset.sampleJump || "unknown" });
+        });
+      }
+      for (const link of document.querySelectorAll("[data-nhtsa-link]")) {
+        link.addEventListener("click", () => {
+          trackEvent("sample_nhtsa_link_click", {
+            car: link.dataset.car || "unknown",
+            link_type: link.dataset.nhtsaLink || "unknown"
+          });
+        });
+      }
+
+      // Track sample section view once via IntersectionObserver
+      const sampleSection = document.getElementById("sample-report");
+      if ("IntersectionObserver" in window && sampleSection) {
+        let sampleViewed = false;
+        const sampleObserver = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!sampleViewed && entry.isIntersecting) {
+              sampleViewed = true;
+              trackEvent("sample_section_view", {});
+              sampleObserver.disconnect();
+            }
+          }
+        }, { threshold: 0.15 });
+        sampleObserver.observe(sampleSection);
+      }
+
+      // ============================================================
+      // 5. FAQ Accordion Analytics
+      // ============================================================
+      for (const item of document.querySelectorAll(".faq-item")) {
+        item.addEventListener("toggle", () => {
+          trackEvent("faq_toggle", {
+            question: item.dataset.faqId || "unknown",
+            open: item.open
+          });
+        });
+      }
+
+      // ============================================================
+      // 6. Mobile Sticky CTA Visibility (Only when Hero & Offer out of view)
+      // ============================================================
+      const stickyBar = document.getElementById("mobile-sticky-cta");
+      const heroCtaWrap = document.getElementById("hero-cta-wrap");
+      const offerCtaWrap = document.getElementById("offer-cta-wrap");
+
+      if ("IntersectionObserver" in window && stickyBar && heroCtaWrap && offerCtaWrap) {
+        let heroVisible = true;
+        let offerVisible = false;
+        const updateSticky = () => {
+          const shouldShow = !heroVisible && !offerVisible;
+          stickyBar.classList.toggle("is-visible", shouldShow);
+        };
+        const ctaObserver = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.target === heroCtaWrap) heroVisible = entry.isIntersecting;
+            if (entry.target === offerCtaWrap) offerVisible = entry.isIntersecting;
+          }
+          updateSticky();
+        }, { threshold: 0.05 });
+        ctaObserver.observe(heroCtaWrap);
+        ctaObserver.observe(offerCtaWrap);
+      }
+
+      // ============================================================
+      // 7. Free Public Compact SUV Dataset Table (Preserved)
+      // ============================================================
+      const data = JSON.parse(document.getElementById("data").textContent);
+      const modelFilter = document.getElementById("model");
+      const yearFilter = document.getElementById("year");
+      const rows = document.getElementById("rows");
+      const rowTemplate = document.getElementById("row-template");
+      const results = document.getElementById("results");
+      const integers = new Intl.NumberFormat("en-US");
+      const decimals = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const models = [...new Set(data.map(row => row.model))].sort();
+      const years = [...new Set(data.map(row => row.year))].sort();
+      for (const model of models) modelFilter.add(new Option(model, model));
+      for (const year of years) yearFilter.add(new Option(year, year));
+      modelFilter.value = "Honda CR-V";
+
+      function buildRow(row) {
+        const fragment = rowTemplate.content.cloneNode(true);
+        const summary = fragment.querySelector(".result-row");
+        const detail = fragment.querySelector(".details-row");
+        const button = fragment.querySelector(".row-button");
+        const rateCell = fragment.querySelector(".rate-cell span");
+        const rate = row.rate === null ? "N/A*" : decimals.format(row.rate);
+        button.textContent = row.model;
+        button.setAttribute("aria-label", `${row.model} ${row.year} details`);
+        detail.id = `details-${row.model.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${row.year}`;
+        button.setAttribute("aria-controls", detail.id);
+        fragment.querySelector(".year-cell").textContent = row.year;
+        rateCell.textContent = rate;
+        if (row.rate === null) rateCell.classList.add("unavailable");
+        if (row.model === "Honda CR-V" && row.year === 2018) rateCell.classList.add("rate-high");
+        if (row.model === "Honda CR-V" && row.year === 2019) rateCell.classList.add("rate-example");
+        fragment.querySelector(".complaints").textContent = integers.format(row.complaints);
+        fragment.querySelector(".recalls").textContent = integers.format(row.recalls);
+        fragment.querySelector(".early-rate").textContent = rate;
+
+        if (row.coverageNote) {
+          fragment.querySelector(".complaint-label").textContent = "API complaints";
+          fragment.querySelector(".recall-label").textContent = "API recall campaigns";
+          const coverage = fragment.querySelector(".coverage");
+          coverage.textContent = row.coverageNote;
+          coverage.hidden = false;
+        }
+        if (row.salesScopeNote) {
+          const scope = fragment.querySelector(".scope");
+          scope.textContent = row.salesScopeNote;
+          scope.hidden = false;
+        }
+        summary.addEventListener("click", () => {
+          const expanded = detail.hidden;
+          detail.hidden = !expanded;
+          summary.classList.toggle("open", expanded);
+          button.setAttribute("aria-expanded", String(expanded));
+          trackEvent("suv_table_row_expand", {
+            model: row.model,
+            year: row.year,
+            expanded
+          });
+        });
+        return fragment;
+      }
+
+      function renderRows(fromUserInteraction = false) {
+        const model = modelFilter.value;
+        const year = yearFilter.value;
+        const matches = data.filter(row => (!model || row.model === model) && (!year || String(row.year) === year));
+        rows.replaceChildren(...matches.map(buildRow));
+        results.textContent = `${matches.length} of ${data.length} model years · Select a row for details.`;
+        if (fromUserInteraction) {
+          trackEvent("suv_table_filter", {
+            model: model || "all",
+            year: year || "all",
+            matches: matches.length
+          });
+        }
+      }
+
+      modelFilter.addEventListener("change", () => renderRows(true));
+      yearFilter.addEventListener("change", () => renderRows(true));
+      renderRows(false);
+      document.getElementById("filters").hidden = false;
+      document.getElementById("rate-table").hidden = false;
+    })();
   </script>
 </body>
 </html>
