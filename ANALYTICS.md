@@ -40,7 +40,7 @@ Because this layer stores zero persistent identifiers, **per-visit first-click c
 | Event | Trigger | Key Fields |
 |---|---|---|
 | `page_view` | Initial page load | `viewport` (`mobile` \| `desktop`) |
-| `copy_seller_questions` | First click per page visit on any `Copy seller questions` button | `first_click_this_visit: true`, `location` (`hero` \| `post_sample` \| `sticky_mobile`) |
+| `copy_seller_questions` | First click per page visit on any `Copy seller questions` button | `first_click_this_visit: true`, `location` (`hero` \| `post_sample` \| `sticky_mobile`), `copied` (`true` \| `false`) |
 | `print_checklist` | First click per page visit on any `Print 1-page checklist` / `Print` button | `first_click_this_visit: true`, `location` (`hero` \| `post_sample` \| `sticky_mobile`) |
 | `sample_jump_click` | Clicking topbar or hero jump link to `#sample-report` | `location` (`topbar` \| `hero_card`) |
 | `sample_section_view` | Scrolling `#sample-report` into view (fires once per visit) | — |

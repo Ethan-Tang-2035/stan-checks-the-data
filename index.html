@@ -2078,43 +2078,90 @@
       let hasTrackedCopySeller = false;
       let hasTrackedPrintChecklist = false;
 
-      function setCopyFeedback(message, triggerBtn) {
+      function setCopyStatus(message) {
         if (heroCopyStatus) heroCopyStatus.textContent = message;
         if (postCopyStatus) postCopyStatus.textContent = message;
-        if (triggerBtn && triggerBtn.dataset.ctaLocation === "sticky_mobile") {
-          const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
-          triggerBtn.dataset.origLabel = orig;
-          triggerBtn.textContent = "Copied!";
-          clearTimeout(triggerBtn._resetTimer);
-          triggerBtn._resetTimer = setTimeout(() => {
-            triggerBtn.textContent = orig;
-          }, 2200);
+      }
+
+      function setCopyFeedback(triggerBtn, label) {
+        if (!triggerBtn) return;
+        const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
+        triggerBtn.dataset.origLabel = orig;
+        triggerBtn.textContent = label;
+        clearTimeout(triggerBtn._resetTimer);
+        triggerBtn._resetTimer = setTimeout(() => {
+          triggerBtn.textContent = orig;
+        }, 2200);
+      }
+
+      function tryExecCommandCopy() {
+        if (!sellerTemplateEl || typeof document.execCommand !== "function") return false;
+        const wasOpen = sellerPreviewEl ? sellerPreviewEl.open : false;
+        if (sellerPreviewEl) sellerPreviewEl.open = true;
+        sellerTemplateEl.value = SELLER_QUESTIONS_TEMPLATE;
+        sellerTemplateEl.focus({ preventScroll: true });
+        sellerTemplateEl.select();
+        if (typeof sellerTemplateEl.setSelectionRange === "function") {
+          sellerTemplateEl.setSelectionRange(0, sellerTemplateEl.value.length);
         }
+        let ok = false;
+        try {
+          ok = document.execCommand("copy") === true;
+        } catch {
+          ok = false;
+        }
+        if (ok) {
+          sellerTemplateEl.blur();
+          if (sellerPreviewEl && !wasOpen) sellerPreviewEl.open = false;
+        }
+        return ok;
       }
 
       async function copySellerQuestions(triggerBtn) {
         const locationName = (triggerBtn && triggerBtn.dataset.ctaLocation) || "unknown";
+        let didCopy = false;
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          try {
+            await navigator.clipboard.writeText(SELLER_QUESTIONS_TEMPLATE);
+            didCopy = true;
+          } catch {
+            didCopy = false;
+          }
+        }
+
+        if (!didCopy) {
+          didCopy = tryExecCommandCopy();
+        }
+
         if (!hasTrackedCopySeller) {
           hasTrackedCopySeller = true;
           trackEvent("copy_seller_questions", {
             first_click_this_visit: true,
-            location: locationName
+            location: locationName,
+            copied: didCopy
           });
         }
 
-        try {
-          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
-            throw new Error("Clipboard API unavailable");
-          }
-          await navigator.clipboard.writeText(SELLER_QUESTIONS_TEMPLATE);
-          setCopyFeedback("Copied! Paste into your text or email to the seller.", triggerBtn);
-        } catch {
+        if (didCopy) {
+          setCopyStatus("Copied! Paste into your text or email to the seller.");
+          setCopyFeedback(triggerBtn, "Copied!");
+        } else {
           if (sellerPreviewEl) sellerPreviewEl.open = true;
           if (sellerTemplateEl) {
-            sellerTemplateEl.focus();
+            sellerTemplateEl.value = SELLER_QUESTIONS_TEMPLATE;
+            sellerTemplateEl.focus({ preventScroll: true });
             sellerTemplateEl.select();
+            if (typeof sellerTemplateEl.setSelectionRange === "function") {
+              sellerTemplateEl.setSelectionRange(0, sellerTemplateEl.value.length);
+            }
           }
-          setCopyFeedback("Select and copy the 3-step message below.", triggerBtn);
+          setCopyStatus("Couldn't copy automatically — select and copy the 3-step message below.");
+          const scrollTarget = sellerPreviewEl || sellerTemplateEl;
+          if (scrollTarget && typeof scrollTarget.scrollIntoView === "function") {
+            const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+            scrollTarget.scrollIntoView({ behavior: motion, block: "center" });
+          }
         }
       }
 
