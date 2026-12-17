@@ -394,6 +394,8 @@
       color: var(--muted);
     }
     .summary-table td.num, .summary-table th.num { text-align: right; white-space: nowrap; }
+    .summary-table thead th.num { white-space: normal; width: 110px; line-height: 1.25; }
+    .summary-table td:nth-child(5), .summary-table th:nth-child(5) { min-width: 270px; }
     .summary-table tbody th { font-weight: 650; white-space: nowrap; }
 
     /* Interactive Tabs */
@@ -600,11 +602,31 @@
       padding-top: 18px;
       border-top: 1px solid var(--line);
     }
+    .checklist-boundary {
+      margin: 4px 0 12px;
+      font-size: .8125rem;
+      color: var(--muted);
+    }
+    .scope-tag {
+      display: inline-block;
+      margin-right: 4px;
+      padding: 1px 6px;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      background: var(--wash);
+      color: var(--ink);
+      font: 700 .72rem/1.45 var(--mono);
+      vertical-align: baseline;
+    }
+    .odi-ref {
+      color: var(--muted);
+      font: 500 .78rem/1.4 var(--mono);
+    }
     .ppi-list {
       margin: 10px 0 0;
       padding-left: 20px;
       display: grid;
-      gap: 9px;
+      gap: 10px;
       font-size: .9rem;
     }
     .ppi-list li strong { color: var(--ink); }
@@ -1024,8 +1046,8 @@
       <section class="hero" aria-labelledby="hero-title">
         <div>
           <p class="hero-eyebrow">Independent NHTSA Used-Car Research · No Sponsors · No Dealer Affiliates</p>
-          <h1 id="hero-title">Know which used car to walk away from—before your weekend test drive.</h1>
-          <p class="hero-sub">Comparing 2–3 specific U.S. used cars (any make, model, or year—sedan, SUV, hybrid, or truck)? I filter out infotainment noise, pull real engine, transmission, brake, electrical &amp; open-recall patterns from official NHTSA records, and send you a sourced comparison + 1-page mechanic checklist.</p>
+          <h1 id="hero-title">Know what to check—and when to walk away—before your weekend test drive.</h1>
+          <p class="hero-sub">Comparing 2–3 specific U.S. used cars (any make, model, or year—sedan, SUV, hybrid, truck, or minivan)? NHTSA records are free—you pay $19 to skip hours of sifting raw filings and get a trim-specific comparison + printable 1-page mechanic checklist.</p>
           <div class="hero-actions" id="hero-cta-wrap">
             <a class="primary" href="mailto:tangyij8@gmail.com" data-checkout-cta data-cta-location="hero">Check My 3 Shortlisted Cars ($19)</a>
             <a class="secondary-btn" href="#sample-report" data-sample-jump="hero_secondary">Inspect a Full 3-Car Sample First ↓</a>
@@ -1043,29 +1065,29 @@
             <thead>
               <tr>
                 <th scope="col">Vehicle</th>
-                <th scope="col" class="num">Complaints</th>
+                <th scope="col" class="num">Filings</th>
                 <th scope="col" class="num">Recalls</th>
-                <th scope="col" class="num">Signal</th>
+                <th scope="col" class="num">PPI Focus</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>
                   <span class="mini-car">2018 Honda CR-V</span>
-                  <span class="mini-note">Fuel/Engine + Steering</span>
+                  <span class="mini-note">Fuel / Propulsion &amp; Engine</span>
                 </td>
                 <td class="num number">2,184</td>
                 <td class="num number">5</td>
-                <td class="num"><span class="risk-tag risk-high">High Risk</span></td>
+                <td class="num"><span class="risk-tag risk-high">Fuel / Engine / EPS</span></td>
               </tr>
               <tr>
                 <td>
                   <span class="mini-car">2019 Toyota RAV4</span>
-                  <span class="mini-note">4 chassis/engine recalls</span>
+                  <span class="mini-note">7 model-year recalls · trim checks</span>
                 </td>
                 <td class="num number">894</td>
                 <td class="num number">7</td>
-                <td class="num"><span class="risk-tag risk-mid">Verify All</span></td>
+                <td class="num"><span class="risk-tag risk-mid">Recalls + Trim</span></td>
               </tr>
               <tr>
                 <td>
@@ -1074,15 +1096,15 @@
                 </td>
                 <td class="num number">154</td>
                 <td class="num number">0</td>
-                <td class="num"><span class="risk-tag risk-low">Engine PPI</span></td>
+                <td class="num"><span class="risk-tag risk-low">Targeted Engine</span></td>
               </tr>
             </tbody>
           </table>
           <div class="dossier-flag">
-            <strong>Concrete red flag:</strong> 2018 CR-V has 236 oil-dilution / gas-in-oil filings plus a May 2026 airbag-sensor recall (<span class="number">26V332000</span>). Pull the dipstick cold before starting the engine.
+            <strong>Sample inspection focus:</strong> 2018 Honda CR-V logs <span class="number">615</span> Fuel / Propulsion System &amp; <span class="number">548</span> Engine filings (e.g. ODI <span class="number">#11735679</span>) plus a May 2026 airbag recall (<span class="number">26V332000</span>). On 1.5L Turbo trims, check the dipstick cold and verify the exact VIN.
           </div>
           <div class="dossier-foot">
-            <span class="number" style="color: var(--muted); font-size: .78rem;">All source links clickable below</span>
+            <span class="number" style="color: var(--muted); font-size: .78rem;">Voluntary filings ≠ reliability rank</span>
             <a href="#sample-report" data-sample-jump="hero_card">Inspect full sample ↓</a>
           </div>
         </aside>
@@ -1127,8 +1149,15 @@
             <h2 id="sample-report-title">Inspect a real 3-car report before you pay $19</h2>
           </div>
         </div>
-        <p class="sample-lead">This is the exact format you receive by email—built from live federal NHTSA filings for three popular used SUVs a buyer might cross-shop around $16k–$24k. Every complaint count, component tally, and recall campaign number below is verifiable with one click.</p>
-        <p class="meta-note"><strong>Data transparency note:</strong> All counts in this sample were pulled live from official NHTSA APIs on <strong>Dec 17, 2026</strong>. Totals are slightly higher than the older static 2017–2023 compact SUV snapshot table further down the page (<span class="number">2,184</span> vs. <span class="number">2,173</span> for 2018 CR-V; <span class="number">894</span> vs. <span class="number">893</span> for 2019 RAV4; <span class="number">154</span> vs. <span class="number">153</span> for 2021 CX-5) because owners continue filing new complaints over time.</p>
+        <p class="sample-lead">This is the exact format you receive by email—built from live federal NHTSA filings and official manufacturer technical bulletins for three popular used SUVs a buyer might cross-shop around $16k–$24k. Every system count, recall campaign ID, ODI example, and NHTSA PDF below is verifiable with one click.</p>
+        <div class="meta-note">
+          <p><strong>Scope &amp; methodology note (read before comparing counts):</strong></p>
+          <ul style="margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px;">
+            <li><strong>Voluntary owner filings ≠ reliability ranking or defect rate:</strong> NHTSA complaint counts are voluntary owner-submitted filings—not diagnosed vehicle counts or failure probabilities. Older or higher-sales model years accumulate more cumulative filings, so raw totals across 2018, 2019, and 2021 should be used to prioritize what to inspect, not to rank reliability.</li>
+            <li><strong>Model-year recalls ≠ open recalls on one specific car:</strong> Recall counts (<span class="number">5 / 7 / 0</span>) reflect federal campaigns covering that model year. Always check the exact 17-character VIN on <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer">nhtsa.gov/recalls</a>.</li>
+            <li><strong>Snapshot vintage transparency:</strong> All numbers in this sample come from a <strong>live NHTSA API pull on Dec 17, 2026</strong>. Counts are slightly higher than the <strong>initial static 10-SUV snapshot from Dec 4, 2026</strong> further down the page (<span class="number">2,184</span> vs. <span class="number">2,173</span> for 2018 CR-V; <span class="number">894</span> vs. <span class="number">893</span> for 2019 RAV4; <span class="number">154</span> vs. <span class="number">153</span> for 2021 CX-5) because owners continue filing new complaints over time.</li>
+          </ul>
+        </div>
 
         <!-- 3-Car Summary Table -->
         <div class="table-scroll" role="region" aria-label="3-car NHTSA sample comparison table">
@@ -1136,37 +1165,37 @@
             <thead>
               <tr>
                 <th scope="col">Vehicle</th>
-                <th scope="col" class="num">API Complaints</th>
+                <th scope="col" class="num">Voluntary Filings</th>
                 <th scope="col" class="num">Core Mechanical / Safety</th>
-                <th scope="col" class="num">Federal Recalls</th>
-                <th scope="col">Top Watch Area</th>
-                <th scope="col">PPI Priority</th>
+                <th scope="col" class="num">Model-Year Recalls</th>
+                <th scope="col">Top NHTSA System Groups</th>
+                <th scope="col">PPI Focus</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <th scope="row">2018 Honda CR-V</th>
-                <td class="num number" data-label="API Complaints">2,184</td>
+                <td class="num number" data-label="Voluntary Filings">2,184</td>
                 <td class="num number" data-label="Core Mechanical">1,995 (91.3%)</td>
-                <td class="num number" data-label="Federal Recalls">5</td>
-                <td data-label="Top Watch Area">Fuel/oil dilution (615), Engine (548), ADAS/braking (473), Sticky EPS (338)</td>
-                <td data-label="PPI Priority"><span class="risk-tag risk-high">High · Strict Proof</span></td>
+                <td class="num number" data-label="Model-Year Recalls">5</td>
+                <td data-label="Top Watch Area">Fuel / Propulsion System (615), Engine &amp; Engine Cooling (548), ADAS / Collision Avoidance (473), Steering (338)</td>
+                <td data-label="PPI Focus"><span class="risk-tag risk-high">Inspect: Fuel / Engine / EPS</span></td>
               </tr>
               <tr>
                 <th scope="row">2019 Toyota RAV4</th>
-                <td class="num number" data-label="API Complaints">894</td>
+                <td class="num number" data-label="Voluntary Filings">894</td>
                 <td class="num number" data-label="Core Mechanical">703 (78.6%)</td>
-                <td class="num number" data-label="Federal Recalls">7</td>
-                <td data-label="Top Watch Area">Fuel-tank fill (270), Coolant bypass valve (218), Roof-rail leaks, 4 chassis/engine recalls</td>
-                <td data-label="PPI Priority"><span class="risk-tag risk-mid">Moderate-High</span></td>
+                <td class="num number" data-label="Model-Year Recalls">7</td>
+                <td data-label="Top Watch Area">Fuel / Propulsion System (270), Engine &amp; Engine Cooling (218), Electrical System (106), Structure (92), Power Train (84)</td>
+                <td data-label="PPI Focus"><span class="risk-tag risk-mid">Verify Recalls + Trim</span></td>
               </tr>
               <tr>
                 <th scope="row">2021 Mazda CX-5</th>
-                <td class="num number" data-label="API Complaints">154</td>
+                <td class="num number" data-label="Voluntary Filings">154</td>
                 <td class="num number" data-label="Core Mechanical">129 (83.8%)</td>
-                <td class="num number" data-label="Federal Recalls">0</td>
-                <td data-label="Top Watch Area">Engine (84 = 54.5%): 2.5T oil consumption / valve-stem seals &amp; timing-cover leaks</td>
-                <td data-label="PPI Priority"><span class="risk-tag risk-low">Targeted Engine PPI</span></td>
+                <td class="num number" data-label="Model-Year Recalls">0</td>
+                <td data-label="Top Watch Area">Engine &amp; Engine Cooling (84 = 54.5% of this model year’s filings), ADAS / Collision Avoidance (21), Power Train (20)</td>
+                <td data-label="PPI Focus"><span class="risk-tag risk-low">Targeted Engine PPI</span></td>
               </tr>
             </tbody>
           </table>
@@ -1189,21 +1218,21 @@
             <div class="car-panel-head">
               <div>
                 <h3>Car 1: 2018 Honda CR-V</h3>
-                <p class="car-verdict-line"><strong>Bottom line:</strong> Highest complaint density of the three. Walk away from any 1.5L turbo example without documented recall completion, clean cold-start oil, and a clean full-module OBD-II scan.</p>
+                <p class="car-verdict-line"><strong>Inspection focus (not a reliability ranking):</strong> Heaviest verification checklist in this pull across Fuel / Propulsion, Engine, ADAS, and Steering filings—plus 5 federal recall campaigns through May 2026. Demand VIN recall closure proof, a cold-start oil check on 1.5L Turbo trims, and a full-module OBD-II scan before paying for a lift inspection.</p>
               </div>
-              <span class="risk-tag risk-high">High PPI Risk · 5 Recalls</span>
+              <span class="risk-tag risk-high">Inspect: Fuel / Engine / EPS · 5 Recalls</span>
             </div>
 
             <div class="kpi-strip">
               <div class="kpi-box">
-                <div class="kpi-label">NHTSA Complaints</div>
+                <div class="kpi-label">Voluntary Filings</div>
                 <div class="kpi-val number">2,184</div>
                 <div class="kpi-sub">48 crashes · 2 fires · 48 injuries</div>
               </div>
               <div class="kpi-box">
                 <div class="kpi-label">Core Mechanical / Safety</div>
                 <div class="kpi-val number">1,995 <span style="font-size:.85rem;font-weight:500;color:var(--muted);">(91.3%)</span></div>
-                <div class="kpi-sub">Engine, fuel, ADAS, steering, brakes</div>
+                <div class="kpi-sub">Share of filings, not defect rate</div>
               </div>
               <div class="kpi-box">
                 <div class="kpi-label">Non-Core Filtered Out</div>
@@ -1211,7 +1240,7 @@
                 <div class="kpi-sub">Unknown/other, wipers, trim, glass</div>
               </div>
               <div class="kpi-box">
-                <div class="kpi-label">Federal Recalls</div>
+                <div class="kpi-label">Model-Year Recalls</div>
                 <div class="kpi-val number">5</div>
                 <div class="kpi-sub">Latest: May 2026 (26V332000)</div>
               </div>
@@ -1219,7 +1248,7 @@
 
             <div class="panel-grid">
               <div>
-                <p class="subhead">Core System Complaint Breakdown</p>
+                <p class="subhead">Official NHTSA System Breakdown</p>
                 <ul class="bar-list">
                   <li>
                     <div class="bar-row-head"><span class="bar-name">Fuel / Propulsion System (incl. Fuel System, Gasoline)</span><span class="bar-count">615</span></div>
@@ -1230,11 +1259,11 @@
                     <div class="bar-track"><div class="bar-fill high" style="width: 89%;"></div></div>
                   </li>
                   <li>
-                    <div class="bar-row-head"><span class="bar-name">Forward Collision / Lane Departure / Speed Control</span><span class="bar-count">473</span></div>
+                    <div class="bar-row-head"><span class="bar-name">ADAS / Forward Collision / Lane / Speed Control</span><span class="bar-count">473</span></div>
                     <div class="bar-track"><div class="bar-fill" style="width: 77%;"></div></div>
                   </li>
                   <li>
-                    <div class="bar-row-head"><span class="bar-name">Steering (Electric Power Steering)</span><span class="bar-count">338</span></div>
+                    <div class="bar-row-head"><span class="bar-name">Steering</span><span class="bar-count">338</span></div>
                     <div class="bar-track"><div class="bar-fill" style="width: 55%;"></div></div>
                   </li>
                   <li>
@@ -1254,7 +1283,7 @@
                     <div class="bar-track"><div class="bar-fill muted" style="width: 31%;"></div></div>
                   </li>
                 </ul>
-                <p class="bar-footnote">Distinct filings touching each NHTSA component group (834 of 2,184 CR-V filings tag multiple systems—e.g. Fuel + Engine together).</p>
+                <p class="bar-footnote">Distinct voluntary owner filings touching each official NHTSA component group (834 of 2,184 filings tag multiple systems—e.g., Fuel + Engine together).</p>
               </div>
 
               <div>
@@ -1285,14 +1314,14 @@
             </div>
 
             <div class="checklist-block">
-              <p class="subhead">Seller Questions &amp; Pre-Purchase Mechanic Checklist (2018 CR-V)</p>
+              <p class="subhead">Seller Questions &amp; Printable Pre-Purchase Mechanic Checklist (2018 CR-V)</p>
+              <p class="checklist-boundary">Clean, mobile-friendly PPI handoff · Tailored by engine, drivetrain &amp; VIN to guide your mechanic—does not certify any specific listing as safe or problem-free.</p>
               <ol class="ppi-list">
-                <li><strong>Cold-start dipstick &amp; 1.5T oil-dilution check</strong> (236 filings cite oil dilution / gas smell in oil): Pull the dipstick before the engine warms up. Walk away or demand diagnostics if oil sits above the full mark or smells sharply of raw fuel; confirm Honda’s cold-weather ECU/HVAC update and ask about fuel-injector history (144 injector filings).</li>
-                <li><strong>Confirm fuel-pump recall closure by VIN</strong> (<span class="number">23V858000</span> / <span class="number">21V215000</span>; 99 fuel-pump filings): Run the 17-character VIN on NHTSA.gov and ask for the dealer receipt showing the updated pump module was installed.</li>
-                <li><strong>Highway steering “stickiness” test &amp; EPS check</strong> (338 steering filings + recall <span class="number">18V663000</span>): Drive straight at 55–65 mph and make tiny micro-corrections—feel for notchy resistance off center. Verify <span class="number">18V663000</span> is closed.</li>
-                <li><strong>Full-module OBD-II scan + battery load test</strong> (288 electrical &amp; 160 battery/all-warning-lights filings): Scan ABS, EPS, and Honda Sensing modules for stored history codes—not just an empty check-engine light.</li>
-                <li><strong>Honda Sensing radar / phantom-braking inspection</strong> (399 Forward Collision Avoidance filings): Inspect the front grille emblem/radar mount for collision repairs or loose brackets, and test Adaptive Cruise on an open road.</li>
-                <li><strong>Verify 2026 airbag sensor (<span class="number">26V332000</span>) &amp; front belt buckles (<span class="number">23V158000</span>)</strong> show zero open status on the VIN lookup before signing.</li>
+                <li><span class="scope-tag">1.5L Turbo: EX / EX-L / Touring</span> <strong>Cold-start oil dipstick &amp; fuel-in-oil check:</strong> Pull the dipstick before starting—walk away or demand diagnostics if oil sits above the full mark or smells sharply of raw gasoline; ask for documentation of Honda’s cold-weather ECU/HVAC update and any fuel-injector service. <em>Note: Does not apply to the base LX 2.4L naturally aspirated engine.</em> <span class="odi-ref">(Example NHTSA ODI: #11735679)</span></li>
+                <li><span class="scope-tag">VIN-Specific Recall Check</span> <strong>Verify zero open federal recalls by exact 17-character VIN:</strong> Run the listing’s VIN on <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer">nhtsa.gov/recalls</a> and confirm closure documentation for the fuel pump (<span class="number">23V858000</span> / <span class="number">21V215000</span>), May 2026 front passenger seat weight sensor (<span class="number">26V332000</span>), front seat-belt buckles (<span class="number">23V158000</span>), and EPS torque-sensor magnet (<span class="number">18V663000</span>). <span class="odi-ref">(Example fuel-pump ODI: #11784269)</span></li>
+                <li><span class="scope-tag">All Trims</span> <strong>Highway straight-line steering feel test:</strong> Hold a steady 55–65 mph line and make tiny lane-centering corrections—feel for sticking, notchiness, or sudden breakaway off center (<span class="number">338</span> Steering system filings). <span class="odi-ref">(Example ODIs: #11782541, #11776425)</span></li>
+                <li><span class="scope-tag">All Trims</span> <strong>Full-module OBD-II scan + battery/charging load test:</strong> Scan ABS, EPS, and driver-assist modules for stored history codes—not just an empty check-engine light (<span class="number">288</span> Electrical System filings). <span class="odi-ref">(Example multi-warning-light ODI: #11784052)</span></li>
+                <li><span class="scope-tag">Trims w/ Honda Sensing</span> <strong>Front radar mount &amp; CMBS road test:</strong> Inspect the front grille emblem/radar bracket for collision repair or misalignment and test Adaptive Cruise on an open road (<span class="number">473</span> ADAS / Forward Collision filings). <span class="odi-ref">(Example ODI: #11779002)</span></li>
               </ol>
             </div>
 
@@ -1310,29 +1339,29 @@
             <div class="car-panel-head">
               <div>
                 <h3>Car 2: 2019 Toyota RAV4</h3>
-                <p class="car-verdict-line"><strong>Bottom line:</strong> First year of the 5th-generation redesign. Strong long-term platform <em>only if</em> all 4 major chassis/engine recalls are closed, the coolant bypass valve is clean, and the roof rails haven’t leaked.</p>
+                <p class="car-verdict-line"><strong>Inspection focus (not a reliability ranking):</strong> First year of the 5th-generation redesign carries 7 model-year recall campaigns (4 mechanical) and distinct Gas vs. Hybrid inspection items. Confirm VIN recall closure, inspect the cooling system and factory roof rails, and match the test drive to the exact powertrain.</p>
               </div>
-              <span class="risk-tag risk-mid">Moderate-High · 7 Recalls</span>
+              <span class="risk-tag risk-mid">Verify Recalls + Trim · 7 Recalls</span>
             </div>
 
             <div class="kpi-strip">
               <div class="kpi-box">
-                <div class="kpi-label">NHTSA Complaints</div>
+                <div class="kpi-label">Voluntary Filings</div>
                 <div class="kpi-val number">894</div>
                 <div class="kpi-sub">25 crashes · 3 fires · 22 injuries</div>
               </div>
               <div class="kpi-box">
                 <div class="kpi-label">Core Mechanical / Safety</div>
                 <div class="kpi-val number">703 <span style="font-size:.85rem;font-weight:500;color:var(--muted);">(78.6%)</span></div>
-                <div class="kpi-sub">Fuel, engine, electrical, powertrain</div>
+                <div class="kpi-sub">Share of filings, not defect rate</div>
               </div>
               <div class="kpi-box">
                 <div class="kpi-label">Non-Core / Body Filtered</div>
                 <div class="kpi-val number">191 <span style="font-size:.85rem;font-weight:500;color:var(--muted);">(21.4%)</span></div>
-                <div class="kpi-sub">Incl. unknown/glass; roof leaks noted</div>
+                <div class="kpi-sub">Unknown/glass/body-only filings</div>
               </div>
               <div class="kpi-box">
-                <div class="kpi-label">Federal Recalls</div>
+                <div class="kpi-label">Model-Year Recalls</div>
                 <div class="kpi-val number">7</div>
                 <div class="kpi-sub">4 mechanical · 1 camera · 2 labels</div>
               </div>
@@ -1340,7 +1369,7 @@
 
             <div class="panel-grid">
               <div>
-                <p class="subhead">Core System Complaint Breakdown</p>
+                <p class="subhead">Official NHTSA System Breakdown</p>
                 <ul class="bar-list">
                   <li>
                     <div class="bar-row-head"><span class="bar-name">Fuel / Propulsion System (incl. Fuel System)</span><span class="bar-count">270</span></div>
@@ -1355,11 +1384,11 @@
                     <div class="bar-track"><div class="bar-fill" style="width: 39%;"></div></div>
                   </li>
                   <li>
-                    <div class="bar-row-head"><span class="bar-name">Structure (roof-rail water leaks &amp; liftgate hinges)</span><span class="bar-count">92</span></div>
+                    <div class="bar-row-head"><span class="bar-name">Structure</span><span class="bar-count">92</span></div>
                     <div class="bar-track"><div class="bar-fill" style="width: 34%;"></div></div>
                   </li>
                   <li>
-                    <div class="bar-row-head"><span class="bar-name">Power Train (8-speed shift hesitation / AWD)</span><span class="bar-count">84</span></div>
+                    <div class="bar-row-head"><span class="bar-name">Power Train</span><span class="bar-count">84</span></div>
                     <div class="bar-track"><div class="bar-fill" style="width: 31%;"></div></div>
                   </li>
                   <li>
@@ -1375,7 +1404,7 @@
                     <div class="bar-track"><div class="bar-fill muted" style="width: 32%;"></div></div>
                   </li>
                 </ul>
-                <p class="bar-footnote">228 of 894 RAV4 filings tag multiple systems. 191 filings carry only non-core tags (94 Unknown/Other, 47 Structure-only roof/hinge water intrusion, plus visibility/seats).</p>
+                <p class="bar-footnote">228 of 894 voluntary owner filings tag multiple official NHTSA component groups. 191 filings carry only non-core tags (including Unknown/Other, Structure-only, and visibility/seats).</p>
               </div>
 
               <div>
@@ -1410,14 +1439,15 @@
             </div>
 
             <div class="checklist-block">
-              <p class="subhead">Seller Questions &amp; Pre-Purchase Mechanic Checklist (2019 RAV4)</p>
+              <p class="subhead">Seller Questions &amp; Printable Pre-Purchase Mechanic Checklist (2019 RAV4)</p>
+              <p class="checklist-boundary">Clean, mobile-friendly PPI handoff · Tailored by engine, drivetrain &amp; VIN to guide your mechanic—does not certify any specific listing as safe or problem-free.</p>
               <ol class="ppi-list">
-                <li><strong>Confirm all 4 mechanical recalls by VIN</strong> (<span class="number">20V064000</span> engine block, <span class="number">20V286000</span> front lower control arms, <span class="number">20V373000</span> steering gearbox, <span class="number">20V682000</span> fuel pump): Ask whether the vehicle fell inside the early-2019 casting-porosity build range.</li>
-                <li><strong>Coolant bypass valve &amp; cooling-system inspection</strong> (173 coolant filings—many citing an <em>“Engine Maintenance Required”</em> message from a failed coolant bypass valve outside warranty): Scan for stored cooling codes and look for dried pink coolant crust near the valve and block.</li>
-                <li><strong>Roof-rail water-leak check</strong> (93 water/roof-rail filings &amp; Toyota Customer Support Program <span class="number">22TE05</span>): Inspect the headliner above the A- and C-pillars for faint water rings, sniff for musty carpet, and ask if updated roof-rail clips/seals were installed.</li>
-                <li><strong>Low-speed 8-speed shift hesitation &amp; AWD transfer-case test</strong> (84 Power Train / 75 transmission hesitation filings): Test rolling stops (5–20 mph) for abrupt downshift lurch or throttle lag; inspect AWD transfer case &amp; rear differential seals on the lift.</li>
-                <li><strong>Fuel-tank refill capacity question</strong> (206 refueling/tank-capacity filings, especially on Hybrid trims): Ask if the tank takes a full ~11–13+ gal fill without the gas nozzle clicking off early around 8–9 gallons.</li>
-                <li><strong>Power liftgate hinges &amp; backup camera</strong> (25 liftgate filings + <span class="number">19V576000</span>): Cycle the power hatch 3 times watching for hinge flex, popping noises, or uneven rear panel gaps.</li>
+                <li><span class="scope-tag">VIN-Specific Recall Check</span> <strong>Verify all 4 mechanical federal recalls + backup camera by exact 17-character VIN:</strong> Run the VIN on <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer">nhtsa.gov/recalls</a> for <span class="number">20V064000</span> (2.5L engine block casting porosity), <span class="number">20V286000</span> (front lower control arms), <span class="number">20V373000</span> (EPS gearbox), <span class="number">20V682000</span> (fuel pump), and <span class="number">19V576000</span> (backup camera).</li>
+                <li><span class="scope-tag">Gas 2.5L + 8-Speed Auto ONLY</span> <strong>Low-speed shift hesitation road test:</strong> Test rolling stops and gentle 5–20 mph re-acceleration for rough downshifts or delayed engagement (<span class="number">84</span> Power Train filings). <em>Note: Hybrid trims use an eCVT, not the 8-speed automatic.</em> <span class="odi-ref">(Example ODI: #11738293)</span></li>
+                <li><span class="scope-tag">Hybrid Trims — Primarily</span> <strong>Fuel-tank refill capacity question:</strong> Ask whether the tank accepts a near-full refill without the pump shutting off early around 8–10 gal, and whether any Toyota fuel-tank/sender repair was completed (<span class="number">270</span> Fuel / Propulsion System filings). <span class="odi-ref">(Example ODIs: #11709358, #11517145)</span></li>
+                <li><span class="scope-tag">Trims w/ Factory Roof Rails</span> <strong>Roof-rail water-leak inspection (CSP 22TE05):</strong> Check the headliner above A- and C-pillars for water staining, sniff for musty carpet, and ask if roof-rail mounting clips/seals were updated under <strong>Toyota Customer Support Program <span class="number">22TE05</span></strong>—a <strong>manufacturer warranty extension (NOT a federal safety recall)</strong> covering certain 2019–2021 RAV4 / RAV4 HV units (<a href="https://static.nhtsa.gov/odi/tsbs/2023/MC-10236193-9999.pdf" target="_blank" rel="noopener noreferrer" data-nhtsa-link="tsb_pdf" data-car="2019_rav4">Official NHTSA PDF MC-10236193-9999</a>). <span class="odi-ref">(Example ODI: #11779188)</span></li>
+                <li><span class="scope-tag">Gas &amp; Hybrid 2.5L Trims</span> <strong>Coolant bypass valve &amp; cooling-system inspection:</strong> Scan for stored cooling codes, ask about any <em>“Engine Maintenance Required”</em> message history, and inspect around the coolant bypass valve and engine block for dried pink coolant crust (<span class="number">218</span> Engine &amp; Engine Cooling filings). <span class="odi-ref">(Example ODIs: #11777987, #11738596)</span></li>
+                <li><span class="scope-tag">AWD / Power Liftgate Trims</span> <strong>Lift &amp; hatch check:</strong> On AWD trims, inspect transfer-case &amp; rear differential seals on the lift; if equipped with a power liftgate, cycle it 3 times checking for hinge flex or uneven panel gaps (<span class="number">92</span> Structure filings).</li>
               </ol>
             </div>
 
@@ -1427,6 +1457,7 @@
               <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer" data-nhtsa-link="vin_recalls" data-car="2019_rav4">NHTSA VIN Recall Lookup</a>
               <a href="https://api.nhtsa.gov/complaints/complaintsByVehicle?make=TOYOTA&amp;model=RAV4&amp;modelYear=2019" target="_blank" rel="noopener noreferrer" data-nhtsa-link="api_complaints" data-car="2019_rav4">Raw Complaints API (JSON)</a>
               <a href="https://api.nhtsa.gov/recalls/recallsByVehicle?make=TOYOTA&amp;model=RAV4&amp;modelYear=2019" target="_blank" rel="noopener noreferrer" data-nhtsa-link="api_recalls" data-car="2019_rav4">Raw Recalls API (JSON)</a>
+              <a href="https://static.nhtsa.gov/odi/tsbs/2023/MC-10236193-9999.pdf" target="_blank" rel="noopener noreferrer" data-nhtsa-link="tsb_pdf" data-car="2019_rav4">Toyota CSP 22TE05 PDF</a>
             </div>
           </article>
 
@@ -1435,14 +1466,14 @@
             <div class="car-panel-head">
               <div>
                 <h3>Car 3: 2021 Mazda CX-5</h3>
-                <p class="car-verdict-line"><strong>Bottom line:</strong> Cleanest overall record (154 complaints, 0 recalls)—yet <strong>54.5% of all complaints hit the Engine</strong>. Best candidate of the three <em>after</em> verifying oil-consumption history (especially 2.5T turbo) and lifting the splash shield to check the timing cover.</p>
+                <p class="car-verdict-line"><strong>Inspection focus (not a reliability ranking):</strong> Zero federal recalls, yet <strong>84 of 154 filings (54.5% of this model year’s complaints—a share of filings, not a failure rate)</strong> tag Engine &amp; Engine Cooling. Engine trim matters strictly here: verify 2.5T Turbo vs. 2.5L Non-Turbo applicability before your PPI and pull the lower splash shield to inspect the timing cover.</p>
               </div>
-              <span class="risk-tag risk-low">0 Recalls · Engine Focus</span>
+              <span class="risk-tag risk-low">Targeted Engine PPI · 0 Recalls</span>
             </div>
 
             <div class="kpi-strip">
               <div class="kpi-box">
-                <div class="kpi-label">NHTSA Complaints</div>
+                <div class="kpi-label">Voluntary Filings</div>
                 <div class="kpi-val number">154</div>
                 <div class="kpi-sub">10 crashes · 0 fires · 8 injuries</div>
               </div>
@@ -1457,7 +1488,7 @@
                 <div class="kpi-sub">Unknown/other, wipers, tires, glass</div>
               </div>
               <div class="kpi-box">
-                <div class="kpi-label">Federal Recalls</div>
+                <div class="kpi-label">Model-Year Recalls</div>
                 <div class="kpi-val number">0</div>
                 <div class="kpi-sub">Verified 0 recalls via NHTSA API</div>
               </div>
@@ -1465,18 +1496,18 @@
 
             <div class="panel-grid">
               <div>
-                <p class="subhead">Core System Complaint Breakdown</p>
+                <p class="subhead">Official NHTSA System Breakdown</p>
                 <ul class="bar-list">
                   <li>
-                    <div class="bar-row-head"><span class="bar-name">Engine &amp; Engine Cooling (54.5% of all filings)</span><span class="bar-count">84</span></div>
+                    <div class="bar-row-head"><span class="bar-name">Engine &amp; Engine Cooling (54.5% of this model year’s filings)</span><span class="bar-count">84</span></div>
                     <div class="bar-track"><div class="bar-fill high" style="width: 100%;"></div></div>
                   </li>
                   <li>
-                    <div class="bar-row-head"><span class="bar-name">Forward Collision / Lane Departure / Speed Control</span><span class="bar-count">21</span></div>
+                    <div class="bar-row-head"><span class="bar-name">ADAS / Forward Collision / Lane / Speed Control</span><span class="bar-count">21</span></div>
                     <div class="bar-track"><div class="bar-fill" style="width: 25%;"></div></div>
                   </li>
                   <li>
-                    <div class="bar-row-head"><span class="bar-name">Power Train (incl. rear differential reports)</span><span class="bar-count">20</span></div>
+                    <div class="bar-row-head"><span class="bar-name">Power Train</span><span class="bar-count">20</span></div>
                     <div class="bar-track"><div class="bar-fill" style="width: 24%;"></div></div>
                   </li>
                   <li>
@@ -1500,26 +1531,27 @@
                     <div class="bar-track"><div class="bar-fill muted" style="width: 30%;"></div></div>
                   </li>
                 </ul>
-                <p class="bar-footnote">44 of 154 CX-5 filings tag multiple systems. Filtering out 25 non-core records reveals how heavily complaints cluster around engine oil loss and seals.</p>
+                <p class="bar-footnote">44 of 154 voluntary owner filings tag multiple official NHTSA component groups. Share of filings indicates where complaints cluster—not a vehicle failure probability.</p>
               </div>
 
               <div>
                 <p class="subhead">Official NHTSA Safety Recalls (0 Campaigns)</p>
                 <div class="zero-recall-box">
                   <strong>0 federal safety recalls</strong> are on file with NHTSA for the 2021 Mazda CX-5 as of Dec 17, 2026.<br><br>
-                  <strong>Why “0 recalls” is not a free pass:</strong> A recall only happens when NHTSA and the automaker declare a safety defect. Here, <strong>84 of 154 complaints (54.5%) hit the Engine</strong>—concentrated in excessive oil consumption / low-oil warnings (<strong>59</strong> filings, heavily tied to 2.5T valve-stem seals) and timing-cover / gasket oil leaks (<strong>21</strong> filings) that can hit right after warranty expires.
+                  <strong>Why “0 recalls” still requires a targeted Engine PPI:</strong> Federal recalls cover declared safety defects only. Here, <strong>84 of 154 voluntary filings (54.5% of this model year’s complaints—a share of filings, not a 54.5% failure rate)</strong> tag <strong>Engine &amp; Engine Cooling</strong>, including owner filings reporting oil consumption (e.g., ODI <span class="number">#11737194</span>), timing-cover oil leaks (ODI <span class="number">#11753162</span>, <span class="number">#11729087</span>), and non-turbo <span class="number">P0126</span> coolant-valve faults (ODI <span class="number">#11570883</span>)—addressed via trim-specific manufacturer bulletins/warranty extensions below rather than federal recalls.
                 </div>
               </div>
             </div>
 
             <div class="checklist-block">
-              <p class="subhead">Seller Questions &amp; Pre-Purchase Mechanic Checklist (2021 CX-5)</p>
+              <p class="subhead">Seller Questions &amp; Printable Pre-Purchase Mechanic Checklist (2021 CX-5)</p>
+              <p class="checklist-boundary">Clean, mobile-friendly PPI handoff · Tailored by engine, drivetrain &amp; VIN to guide your mechanic—does not certify any specific listing as safe or problem-free.</p>
               <ol class="ppi-list">
-                <li><strong>Confirm engine trim &amp; 2.5T oil-consumption / valve-stem seal history</strong> (59 low-oil / oil-consumption filings): If considering a 2.5 Turbo trim (Carbon Turbo, Grand Touring Reserve, Signature), ask for service records showing whether Mazda’s valve-stem seal TSB repair was completed; check dipstick level and inspect tailpipes for heavy oily soot.</li>
-                <li><strong>Lift inspection of the front timing cover &amp; oil pan seals</strong> (21 timing-cover / gasket oil-leak filings): Have your PPI mechanic pull the lower splash shield and look for oil weeping along the timing chain cover—an expensive out-of-warranty reseal.</li>
-                <li><strong>AWD rear differential &amp; drivetrain road test</strong> (20 Power Train filings incl. rear differential failures): Listen for whining or humming at 35–55 mph and binding on tight parking-lot turns; check rear diff housing for fluid leaks on the lift.</li>
-                <li><strong>Cold coolant reservoir &amp; thermostat check</strong> (internal coolant-loss reports inside the 84 engine filings): Verify coolant sits at Full cold, look for crusty residue around hoses/head, and scan for pending thermostat codes (<span class="number">P0126</span>).</li>
-                <li><strong>Smart Brake Support (SCBS) &amp; brake-pedal check</strong> (21 ADAS &amp; 12 Service Brakes filings): Ask if the windshield was replaced (camera recalibration) and confirm smooth, consistent brake-pedal feel without false collision warnings.</li>
+                <li><span class="scope-tag">2.5T Turbo ONLY · Specific VINs</span> <strong>Oil-consumption &amp; valve-stem seal history (SSPD5):</strong> Verify whether the listing is a 2.5T Turbo trim and ask a Mazda dealer to check eMDCS eligibility under <strong>Mazda Special Service Program <span class="number">SSPD5</span></strong> (7-yr / 84,000-mi warranty extension for affected valve-stem seals—<strong>NOT a federal recall and NOT all 2021 CX-5s</strong>; <a href="https://static.nhtsa.gov/odi/tsbs/2024/MC-11003694-0001.pdf" target="_blank" rel="noopener noreferrer" data-nhtsa-link="tsb_pdf" data-car="2021_cx5">Official NHTSA PDF MC-11003694-0001</a>). Check dipstick level, oil-change intervals, and tailpipes for oily soot. <span class="odi-ref">(Example ODI: #11737194)</span></li>
+                <li><span class="scope-tag">2.5L Non-Turbo ONLY · Excludes 2.5T</span> <strong>Coolant control valve / <span class="number">P0126</span> thermostat check:</strong> Scan for pending <span class="number">P0126</span> codes and watch for slow warmup, fluctuating temp gauge, persistent blue cold-coolant light, or weak cabin heat at idle per official <strong>Mazda TSB <span class="number">MC-11026901-0001</span></strong> (applies to 2.5L naturally aspirated VINs lower than <span class="number">JM3KF******617579</span>; explicitly excludes 2.5T Turbo — <a href="https://static.nhtsa.gov/odi/tsbs/2026/MC-11026901-0001.pdf" target="_blank" rel="noopener noreferrer" data-nhtsa-link="tsb_pdf" data-car="2021_cx5">Official NHTSA PDF MC-11026901-0001</a>). <span class="odi-ref">(Example ODI: #11570883)</span></li>
+                <li><span class="scope-tag">All Trims</span> <strong>Lift inspection of front timing cover &amp; oil pan seals:</strong> Have your PPI mechanic remove the lower splash shield and inspect the front timing cover for external oil weeping (<span class="number">84</span> Engine &amp; Engine Cooling filings). <span class="odi-ref">(Example ODIs: #11753162, #11729087)</span></li>
+                <li><span class="scope-tag">AWD Trims Only</span> <strong>Rear differential road test &amp; lift leak check:</strong> Listen for whining or humming at 35–55 mph and binding on tight low-speed turns; inspect the rear differential housing for fluid seepage (<span class="number">20</span> Power Train filings). <span class="odi-ref">(Example ODIs: #11784767, #11779696)</span></li>
+                <li><span class="scope-tag">All Trims</span> <strong>Smart Brake Support (SCBS) &amp; brake-pedal check:</strong> Ask whether the windshield was replaced (camera recalibration) and confirm smooth, consistent braking without false alerts (<span class="number">21</span> ADAS &amp; <span class="number">12</span> Service Brakes filings).</li>
               </ol>
             </div>
 
@@ -1529,6 +1561,8 @@
               <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer" data-nhtsa-link="vin_recalls" data-car="2021_cx5">NHTSA VIN Recall Lookup</a>
               <a href="https://api.nhtsa.gov/complaints/complaintsByVehicle?make=MAZDA&amp;model=CX-5&amp;modelYear=2021" target="_blank" rel="noopener noreferrer" data-nhtsa-link="api_complaints" data-car="2021_cx5">Raw Complaints API (JSON)</a>
               <a href="https://api.nhtsa.gov/SafetyRatings/VehicleId/15172" target="_blank" rel="noopener noreferrer" data-nhtsa-link="api_recalls" data-car="2021_cx5">NHTSA Official Recall Count JSON (0)</a>
+              <a href="https://static.nhtsa.gov/odi/tsbs/2024/MC-11003694-0001.pdf" target="_blank" rel="noopener noreferrer" data-nhtsa-link="tsb_pdf" data-car="2021_cx5">Mazda SSPD5 PDF (2.5T)</a>
+              <a href="https://static.nhtsa.gov/odi/tsbs/2026/MC-11026901-0001.pdf" target="_blank" rel="noopener noreferrer" data-nhtsa-link="tsb_pdf" data-car="2021_cx5">Mazda P0126 TSB PDF (2.5L NA)</a>
             </div>
           </article>
         </div>
@@ -1560,12 +1594,12 @@
           <div class="step-card">
             <p class="step-num">Step 02</p>
             <h3>Email your 2–3 cars</h3>
-            <p>Send listing links (or make, model, year &amp; trim), optional VINs, and when you plan to test drive.</p>
+            <p>Send listing links (or make, model, year &amp; trim), optional VINs, and your test-drive date. If you include VINs, I check open federal recalls for your exact VINs on NHTSA.gov.</p>
           </div>
           <div class="step-card">
             <p class="step-num">Step 03</p>
             <h3>Get your report in &lt;24h</h3>
-            <p>Receive a side-by-side NHTSA breakdown with clickable federal sources + a 1-page car-specific mechanic checklist.</p>
+            <p>Receive a side-by-side NHTSA breakdown with clickable federal sources + a clean, printable / mobile-friendly 1-page mechanic handoff checklist.</p>
           </div>
         </div>
 
@@ -1574,10 +1608,10 @@
             <p class="section-label">What’s inside your $19 report</p>
             <h3>Everything you need before booking a PPI or negotiating</h3>
             <ul class="deliverables">
-              <li><strong>Noise-filtered NHTSA breakdown (up to 3 cars)</strong> — separates engine, transmission, fuel, brake, steering &amp; electrical patterns from infotainment/cosmetic clutter.</li>
-              <li><strong>Open recall &amp; campaign verification</strong> — exact federal campaign IDs, remedies, and VIN check instructions with clickable NHTSA source links.</li>
-              <li><strong>Plain-English walk-away vs. inspect-first ranking</strong> — clear comparison across your shortlisted model years so you spend your $150–$200 PPI fee on the right car.</li>
-              <li><strong>1-page car-specific seller &amp; mechanic checklist</strong> — concrete cold-start, road-test, OBD-II, and lift checks tailored to each car’s actual failure filings.</li>
+              <li><strong>Noise-filtered NHTSA breakdown (up to 3 cars)</strong> — separates engine, transmission, fuel, brake, steering &amp; electrical filings from infotainment/cosmetic clutter, tagged by exact engine &amp; drivetrain applicability.</li>
+              <li><strong>Open recall &amp; campaign verification</strong> — if you include VINs, I check open federal recalls for your exact VINs on NHTSA.gov; if you don’t have VINs yet, I list the exact model-year campaigns and VIN-check steps to verify before signing.</li>
+              <li><strong>Plain-English inspection priority &amp; deal-breaker questions</strong> — side-by-side summary of which systems to verify first on each listing before spending $150–$200 on a physical PPI (without pretending raw complaint counts are a reliability ranking).</li>
+              <li><strong>Printable / mobile-friendly 1-page mechanic handoff</strong> — a clean standalone section you can pull up on your phone or forward straight to your mechanic (not buried inside a wall of text), with exact cold-start, road-test, OBD-II, and lift checks.</li>
             </ul>
           </div>
 
@@ -1680,7 +1714,7 @@
     <footer id="method">
       <h2>Sources &amp; method</h2>
       <p>For the free compact SUV table above, I count distinct NHTSA complaints tagged Engine or Power Train filed in the three calendar years starting January 1 of the model year. The denominator is U.S. sales of that nameplate in the first of those years. Calendar-year sales can mix model years, trims and powertrains.</p>
-      <p>Total complaints and recall campaigns in the 10-SUV table are snapshot counts for the full model year record; the 3-car sample report above reflects a live NHTSA API pull verified on Dec 17, 2026. Check the VIN with NHTSA to see whether an individual car has an open recall.</p>
+      <p>Total complaints and recall campaigns in the 10-SUV table are initial static snapshot counts from Dec 4, 2026 for the full model year record; the 3-car sample report above reflects a live NHTSA API pull verified on Dec 17, 2026. Check the exact 17-character VIN with NHTSA to see whether an individual car has an open recall.</p>
       <p class="source-links">
         <a href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener noreferrer">NHTSA data &amp; APIs</a>
         <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer">NHTSA VIN recall lookup</a>
