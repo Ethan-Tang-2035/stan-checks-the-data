@@ -253,13 +253,13 @@
     .dossier-flag {
       margin-top: 14px;
       padding: 11px 12px;
-      border-left: 3px solid var(--red);
+      border-left: 3px solid var(--ink);
       background: var(--wash);
       font-size: .84rem;
       line-height: 1.5;
       color: var(--ink);
     }
-    .dossier-flag strong { color: var(--red-ink); }
+    .dossier-flag strong { color: var(--ink); }
     .dossier-foot {
       margin-top: 12px;
       display: flex;
@@ -270,19 +270,19 @@
     }
     .dossier-foot a { white-space: nowrap; flex-shrink: 0; }
 
-    /* Risk Pills (editorial understated) */
-    .risk-tag {
+    /* Neutral PPI Focus Tag (identical across all vehicles; no traffic-light ranking) */
+    .focus-tag {
       display: inline-block;
       padding: 2px 7px;
       border-radius: 3px;
+      background: var(--wash);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
       font: 700 .7rem/1.4 var(--mono);
       letter-spacing: .03em;
       text-transform: uppercase;
       white-space: nowrap;
     }
-    .risk-high { background: var(--red-bg); color: var(--red-ink); border: 1px solid #ecc6c6; }
-    .risk-mid { background: var(--amber-bg); color: var(--amber-ink); border: 1px solid #e6d1b0; }
-    .risk-low { background: var(--green-bg); color: var(--deep-green); border: 1px solid #bfdace; }
 
     /* DIY vs $19 Comparison */
     .compare-intro {
@@ -1078,7 +1078,7 @@
                 </td>
                 <td class="num number">2,184</td>
                 <td class="num number">5</td>
-                <td class="num"><span class="risk-tag risk-high">Fuel / Engine / EPS</span></td>
+                <td class="num"><span class="focus-tag">Fuel / Engine / EPS</span></td>
               </tr>
               <tr>
                 <td>
@@ -1087,7 +1087,7 @@
                 </td>
                 <td class="num number">894</td>
                 <td class="num number">7</td>
-                <td class="num"><span class="risk-tag risk-mid">Recalls + Trim</span></td>
+                <td class="num"><span class="focus-tag">Recalls + Trim</span></td>
               </tr>
               <tr>
                 <td>
@@ -1096,7 +1096,7 @@
                 </td>
                 <td class="num number">154</td>
                 <td class="num number">0</td>
-                <td class="num"><span class="risk-tag risk-low">Targeted Engine</span></td>
+                <td class="num"><span class="focus-tag">Targeted Engine</span></td>
               </tr>
             </tbody>
           </table>
@@ -1179,7 +1179,7 @@
                 <td class="num number" data-label="Core Mechanical">1,995 (91.3%)</td>
                 <td class="num number" data-label="Model-Year Recalls">5</td>
                 <td data-label="Top Watch Area">Fuel / Propulsion System (615), Engine &amp; Engine Cooling (548), ADAS / Collision Avoidance (473), Steering (338)</td>
-                <td data-label="PPI Focus"><span class="risk-tag risk-high">Inspect: Fuel / Engine / EPS</span></td>
+                <td data-label="PPI Focus"><span class="focus-tag">Inspect: Fuel / Engine / EPS</span></td>
               </tr>
               <tr>
                 <th scope="row">2019 Toyota RAV4</th>
@@ -1187,7 +1187,7 @@
                 <td class="num number" data-label="Core Mechanical">703 (78.6%)</td>
                 <td class="num number" data-label="Model-Year Recalls">7</td>
                 <td data-label="Top Watch Area">Fuel / Propulsion System (270), Engine &amp; Engine Cooling (218), Electrical System (106), Structure (92), Power Train (84)</td>
-                <td data-label="PPI Focus"><span class="risk-tag risk-mid">Verify Recalls + Trim</span></td>
+                <td data-label="PPI Focus"><span class="focus-tag">Verify Recalls + Trim</span></td>
               </tr>
               <tr>
                 <th scope="row">2021 Mazda CX-5</th>
@@ -1195,7 +1195,7 @@
                 <td class="num number" data-label="Core Mechanical">129 (83.8%)</td>
                 <td class="num number" data-label="Model-Year Recalls">0</td>
                 <td data-label="Top Watch Area">Engine &amp; Engine Cooling (84 = 54.5% of this model year’s filings), ADAS / Collision Avoidance (21), Power Train (20)</td>
-                <td data-label="PPI Focus"><span class="risk-tag risk-low">Targeted Engine PPI</span></td>
+                <td data-label="PPI Focus"><span class="focus-tag">Targeted Engine PPI</span></td>
               </tr>
             </tbody>
           </table>
@@ -1220,7 +1220,7 @@
                 <h3>Car 1: 2018 Honda CR-V</h3>
                 <p class="car-verdict-line"><strong>Inspection focus (not a reliability ranking):</strong> Heaviest verification checklist in this pull across Fuel / Propulsion, Engine, ADAS, and Steering filings—plus 5 federal recall campaigns through May 2026. Demand VIN recall closure proof, a cold-start oil check on 1.5L Turbo trims, and a full-module OBD-II scan before paying for a lift inspection.</p>
               </div>
-              <span class="risk-tag risk-high">Inspect: Fuel / Engine / EPS · 5 Recalls</span>
+              <span class="focus-tag">Inspect: Fuel / Engine / EPS · 5 Recalls</span>
             </div>
 
             <div class="kpi-strip">
@@ -1341,7 +1341,7 @@
                 <h3>Car 2: 2019 Toyota RAV4</h3>
                 <p class="car-verdict-line"><strong>Inspection focus (not a reliability ranking):</strong> First year of the 5th-generation redesign carries 7 model-year recall campaigns (4 mechanical) and distinct Gas vs. Hybrid inspection items. Confirm VIN recall closure, inspect the cooling system and factory roof rails, and match the test drive to the exact powertrain.</p>
               </div>
-              <span class="risk-tag risk-mid">Verify Recalls + Trim · 7 Recalls</span>
+              <span class="focus-tag">Verify Recalls + Trim · 7 Recalls</span>
             </div>
 
             <div class="kpi-strip">
@@ -1468,7 +1468,7 @@
                 <h3>Car 3: 2021 Mazda CX-5</h3>
                 <p class="car-verdict-line"><strong>Inspection focus (not a reliability ranking):</strong> Zero federal recalls, yet <strong>84 of 154 filings (54.5% of this model year’s complaints—a share of filings, not a failure rate)</strong> tag Engine &amp; Engine Cooling. Engine trim matters strictly here: verify 2.5T Turbo vs. 2.5L Non-Turbo applicability before your PPI and pull the lower splash shield to inspect the timing cover.</p>
               </div>
-              <span class="risk-tag risk-low">Targeted Engine PPI · 0 Recalls</span>
+              <span class="focus-tag">Targeted Engine PPI · 0 Recalls</span>
             </div>
 
             <div class="kpi-strip">
